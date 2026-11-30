@@ -14,3 +14,9 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 - Don't contradict `FOUNDATIONS.md` or `MANIFESTO.md`. If a task conflicts with them, stop and ask.
 - Be practical: don't chase edge cases endlessly. Done is better than perfect.
 - No status in docs: describe what is.
+
+## Agents
+- `planner` (`.claude/agents/planner.md`): discusses what to build and creates a GitHub parent issue plus its sub-issues. Start it with `claude --agent planner`.
+
+## Issues
+- Work is tracked in GitHub issues (`gh` CLI). The `create-issue` skill (`.claude/skills/create-issue/`) defines the details.
