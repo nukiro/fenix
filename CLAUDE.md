@@ -18,7 +18,7 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 
 ## Agents
 - `planner` (`.claude/agents/planner.md`): discusses what to build and creates a GitHub parent issue plus its sub-issues. Start it with `claude --agent planner`.
-- `work` (`.claude/agents/work.md`): claims one parent issue, plans all its sub-issues for one user OK, then builds them one by one with TDD, each working before the next. Only touches issue comments and status, never descriptions. One PR per parent by default; one per sub-issue on request. Start it in a worktree: `claude --worktree <name> --agent work`.
+- `worker` (`.claude/agents/worker.md`): claims one parent issue, plans all its sub-issues for one user OK, then builds them one by one with TDD, each working before the next. Only touches issue comments and status, never descriptions. One PR per parent by default; one per sub-issue on request. Start it in a worktree: `claude --worktree <name> --agent worker`.
 
 ## AI identity
 Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so it's easy to tell from human work.

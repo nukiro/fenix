@@ -77,7 +77,7 @@ M
 ## Defaults
 - Assignee: the person running the session: `$(gh api user --jq .login)`. Not `@me`: with the bot token it would be the bot.
 - Milestone: none, unless the user names one (e.g. `v0.1.0`). Check it exists first: `gh api repos/{owner}/{repo}/milestones --jq '.[].title'`. If it doesn't, ask.
-- Status: always `Backlog`, for parent and sub-issues (set with the `issue-status` skill). The user moves a parent to `Todo` once reviewed; the `work` agent moves its sub-issues.
+- Status: always `Backlog`, for parent and sub-issues (set with the `issue-status` skill). The user moves a parent to `Todo` once reviewed; the `worker` agent moves its sub-issues.
 
 ## Procedure
 1. Draft the title, type and body. **Show the draft to the user and create it only once they agree.** For sub-issues, show the whole ordered list at once.

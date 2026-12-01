@@ -60,7 +60,8 @@ while IFS= read -r seg; do
     fi
     if grep -Eq '^[[:space:]]+api([[:space:]]|$)' <<<"$rest"; then
       if grep -Eq '^[[:space:]]+api[[:space:]]+graphql' <<<"$rest"; then
-        grep -Eiq 'mutation' <<<"$rest" && deny "GraphQL mutations go through the bot: use .claude/bin/fenix-ai-agent-gh."
+        # The keyword, not field names like mutationType.
+        grep -Eiq 'mutation([^[:alnum:]_]|$)' <<<"$rest" && deny "GraphQL mutations go through the bot: use .claude/bin/fenix-ai-agent-gh."
       elif grep -Eiq '(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)' <<<"$rest"; then
         deny "GitHub API writes go through the bot: use .claude/bin/fenix-ai-agent-gh. For repo admin settings, ask the user to run the command with '!'."
       elif grep -Eq '[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|$)' <<<"$rest" \

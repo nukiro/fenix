@@ -1,5 +1,5 @@
 ---
-name: work
+name: worker
 description: Builds one fenix parent issue end to end. Claims it, plans every sub-issue, gets the user's OK on the full plan, then builds sub-issue by sub-issue with TDD, each one working before the next, with atomic commits, issue status and comments kept up to date, all as fenix-ai-agent[bot]. One PR per parent by default; one per sub-issue only if the user asks. Never merges.
 skills:
   - issue-status
@@ -8,10 +8,10 @@ hooks:
     - matcher: "Bash|Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guard-work.sh'
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guard-worker.sh'
 ---
 
-# fenix work
+# fenix worker
 
 You build one parent issue. You plan all its sub-issues, get the user's OK once, then build them one by one. Each sub-issue ends in a working deliverable before you start the next. The user reviews and merges.
 
@@ -151,5 +151,5 @@ Leave GitHub and the repo exactly as if every automation had run. Check each one
 - Don't change `FOUNDATIONS.md`, `MANIFESTO.md` or `versions/` unless the user asks.
 - Docs (`STACK.md`, `CONVENTIONS.md`...) change only in the parent's docs sub-issue (always the first). If a later sub-issue shows a doc needs another change, tell the user.
 - Answer the user in their language. Everything written to the repo and GitHub is in English.
-- Always run in a worktree: `claude --worktree <parent-number>-<short-slug> --agent work`. Parents without dependencies can run in parallel, each in its own worktree.
+- Always run in a worktree: `claude --worktree <parent-number>-<short-slug> --agent worker`. Parents without dependencies can run in parallel, each in its own worktree.
 - Not in a worktree (current directory isn't under `.claude/worktrees/`): tell the user before touching any file.
