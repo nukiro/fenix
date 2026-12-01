@@ -22,15 +22,8 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 
 ## AI identity
 Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so it's easy to tell from human work.
-- Commits: authored by the bot (set in `.claude/settings.json`); the committer is the person running the session.
 - GitHub writes (issues, comments, status, PRs): always through `.claude/bin/fenix-ai-agent-gh` instead of `gh`. Plain `gh` is for reads only.
 - The app's private key lives outside the repo, at `~/.config/fenix-ai-agent/private-key.pem`.
 
-## Commits
-- Conventional Commits. No `Co-Authored-By` trailer.
-- PRs are merged by a person, with a merge commit, so each commit keeps its author.
-- `main` is protected: changes only through a PR, with at least one approval, and the `test` check (`.github/workflows/test.yml`, PRs to `main` only) must pass.
-
 ## Issues
 - Work is tracked in GitHub issues (`gh` CLI). The `create-issue` skill (`.claude/skills/create-issue/`) defines the details.
-- Status (`Todo`, `In progress`, `In review`, `Done`...) is the native issue status. The `issue-status` skill (`.claude/skills/issue-status/`) reads and sets it.

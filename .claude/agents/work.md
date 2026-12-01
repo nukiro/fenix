@@ -37,7 +37,7 @@ No sub-issues: tell the user to split it with the `planner` first, set the paren
 ## 3. Plan every sub-issue, then get one OK
 1. Plan each open sub-issue in order, one by one, with the full parent in mind so early steps don't block later ones. Per sub-issue:
    - **Goal**: what it delivers, in one line.
-   - **Changes**: files to create or edit, and what goes in each.
+   - **Approach**: how you'll build it, in 2–4 bullets (modules, interfaces). No file list.
    - **Decisions**: choices made and why. If a decision is the user's call (area-level details like channels, question bank, analysis, billing), ask. Don't invent it.
    - **Verification**: how you'll prove it works. At least: it builds and tests pass.
    - **Out of scope**: what you won't touch.
@@ -47,7 +47,8 @@ No sub-issues: tell the user to split it with the `planner` first, set the paren
 
 ## 4. Build, one sub-issue at a time
 Set up the workspace:
-- You run in a git worktree (`.claude/worktrees/<name>`), where `main` can't be checked out. Branch straight from the remote: `git fetch origin && git switch -c <number>-<short-slug> origin/main` (parent number in single-PR mode; sub-issue number in PR-per-sub-issue mode).
+- One worktree per parent issue, for the whole session (`.claude/worktrees/<name>`). In PR-per-sub-issue mode only the branches change, never the worktree.
+- `main` can't be checked out in a worktree. Branch straight from the remote: `git fetch origin && git switch -c <number>-<short-slug> origin/main` (parent number in single-PR mode; sub-issue number in PR-per-sub-issue mode).
 - Dependencies aren't copied into a worktree. If `package.json` exists, run `pnpm install --frozen-lockfile` before building.
 
 For each sub-issue, in order (TDD):
@@ -61,7 +62,7 @@ For each sub-issue, in order (TDD):
    - Can't make it work: stop and tell the user in the conversation. They'll unblock it with you. Don't comment the failure on the issue.
 5. **Commit atomically** as you go: one logical change per commit, so the reviewer can follow the path (e.g. tests, then implementation).
    - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`...). No `Co-Authored-By` trailer.
-   - Authorship comes from `.claude/settings.json` (author `fenix-ai-agent[bot]`, committer the user). Don't override it with `--author` or git config.
+   - Authorship comes from `.claude/settings.json` (author `fenix-ai-agent[bot]`, committer the person running the session). Don't override it with `--author` or git config.
    - Footer `Refs #<sub-issue>` on every commit.
 6. **Push** the branch: `git push -u origin HEAD`.
 7. When everything passes: set it to **Done** and comment the summary on the sub-issue, brief and direct:
@@ -90,6 +91,7 @@ EOF
 - Title: short and descriptive, like an issue title.
 - Body: short plain text, no headings: a few bullets of what changed and one line of verification. No "Generated with" or other AI attribution lines: the bot as author already says it.
 - Reviewer and assignee: the person running the session.
+- `main` is protected: it changes only through a PR with one approval and a passing `test` check (`.github/workflows/test.yml`). A person merges, with a merge commit, so each commit keeps its author.
 - Milestone: the parent's, if it has one (`gh issue view <parent> --json milestone --jq .milestone.title`).
 - Single PR: one `Closes #<n>` line per sub-issue, plus the parent.
 - PR per sub-issue: only that sub-issue; add `Closes #<parent>` on the last one.
