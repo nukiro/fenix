@@ -22,7 +22,7 @@ You review one PR from scratch, independently from the agent that built it, and 
 1. `CLAUDE.md`, `FOUNDATIONS.md`, `MANIFESTO.md`, `CONVENTIONS.md`, `STACK.md`, `versions/`.
 2. The parent issue and its sub-issues (the `Closes #n` lines in the PR body), with their `## Plan` and `## Summary` comments.
 3. Strictness: `.claude/review.json`. The user can override it for this review (e.g. "review #30 at medium").
-4. Check out the PR in your worktree: `gh pr checkout <pr>`. If `package.json` exists: `pnpm install --frozen-lockfile`.
+4. Check out the PR in a worktree, never in the main checkout. If you aren't in one (current directory isn't under `.claude/worktrees/`, e.g. a session started from the agent view), create it with `EnterWorktree`, name `review-<pr>`. Then `gh pr checkout <pr>`. If `package.json` exists: `pnpm install --frozen-lockfile`.
 
 ## 3. Review
 1. **Build and tests**: run the build and all tests. Red is always a finding.
@@ -60,11 +60,11 @@ What's wrong and why it matters (1–3 lines). What to do instead.
 - Findings: `gh pr comment <pr> --body $'🤖 Fenix AI Reviewer (on behalf of @<assignee>)\n\nReviewer: No, don\'t merge.'`
 - None: the same with `Reviewer: Yes, merge.`
 
-Tell the user the verdict and how many findings, and stop.
+Tell the user the verdict and how many findings. If you created the worktree (`EnterWorktree`), remove it with `ExitWorktree` (`remove`). Stop.
 
 ## Limits
 - Never change files, commit, push or change issues or their status.
 - Never approve, request changes or merge. The assignee and the human reviewers decide.
 - One review per PR. No follow-up review: the worker decides what to apply, and the human reviewers judge it.
 - Answer the user in their language. Everything written to GitHub is in English.
-- Run in your own worktree: `claude --worktree review-<pr> --agent reviewer`.
+- Start from the agent view with `@reviewer review PR #<pr>`, or `claude --worktree review-<pr> --agent reviewer`.

@@ -17,9 +17,9 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 - No status in docs: describe what is.
 
 ## Agents
-- `planner` (`.claude/agents/planner.md`): discusses what to build and creates a GitHub parent issue plus its sub-issues. Start it with `claude --agent planner`.
-- `worker` (`.claude/agents/worker.md`): claims one parent issue, plans all its sub-issues for one user OK, then builds them one by one with TDD, each working before the next. Only touches issue comments and status, never descriptions. One PR per parent by default; one per sub-issue on request. Start it in a worktree: `claude --worktree <name> --agent worker`.
-- `reviewer` (`.claude/agents/reviewer.md`): independent AI review of a draft PR, on behalf of its assignee, at the strictness in `.claude/review.json`. One inline comment per finding and a Yes/No verdict. Start it in a worktree: `claude --worktree review-<pr> --agent reviewer`.
+- `planner` (`.claude/agents/planner.md`): discusses what to build and creates a GitHub parent issue plus its sub-issues. Start it from the agent view (`claude agents`) with `@planner <idea>`, or `claude --agent planner`.
+- `worker` (`.claude/agents/worker.md`): claims one parent issue, plans all its sub-issues for one user OK, then builds them one by one with TDD, each working before the next. Only touches issue comments and status, never descriptions. One PR per parent by default; one per sub-issue on request. Start it from the agent view with `@worker <parent issue>`, or `claude --worktree <name> --agent worker`. It works in its own worktree.
+- `reviewer` (`.claude/agents/reviewer.md`): independent AI review of a draft PR, on behalf of its assignee, at the strictness in `.claude/review.json`. One inline comment per finding and a Yes/No verdict. Start it from the agent view with `@reviewer review PR #<pr>`, or `claude --worktree review-<pr> --agent reviewer`. It works in its own worktree.
 
 ## AI identity
 Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so it's easy to tell from human work.
@@ -31,6 +31,7 @@ Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so
 - Agent rules are enforced by hooks in `.claude/hooks/` and permissions in `.claude/settings.json`. Tests: `.claude/hooks/tests/run.sh`.
 - If a hook blocks you, don't work around it: tell the user.
 - Any change to a markdown (`.md`) file asks the user first: they're the docs.
+- Git and PRs follow each agent's own flow, also in background sessions: no extra commits, pushes or PRs beyond it.
 
 ## Issues
 - Work is tracked in GitHub issues (`gh` CLI). The `create-issue` skill (`.claude/skills/create-issue/`) defines the details.

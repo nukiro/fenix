@@ -7,15 +7,15 @@ dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 hooks="$(dirname "$dir")"
 pass=0 fail=0
 
-while IFS=$'\t' read -r expect script tool agent input; do
+while IFS=$'\t' read -r expect script tool agent input cwd; do
   [[ -z "$expect" || "$expect" == \#* ]] && continue
   if [[ "$tool" == "Bash" ]]; then
     tool_input=$(jq -n --arg c "$input" '{command: $c}')
   else
     tool_input=$(jq -n --arg p "$input" '{file_path: $p}')
   fi
-  payload=$(jq -n --arg t "$tool" --arg a "$agent" --argjson i "$tool_input" \
-    '{hook_event_name: "PreToolUse", tool_name: $t, tool_input: $i, cwd: "/tmp"} + (if $a == "-" then {} else {agent_type: $a} end)')
+  payload=$(jq -n --arg t "$tool" --arg a "$agent" --arg w "${cwd:-/tmp}" --argjson i "$tool_input" \
+    '{hook_event_name: "PreToolUse", tool_name: $t, tool_input: $i, cwd: $w} + (if $a == "-" then {} else {agent_type: $a} end)')
 
   errfile=$(mktemp)
   out=$(printf '%s' "$payload" | "$hooks/$script.sh" 2>"$errfile")

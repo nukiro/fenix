@@ -1,4 +1,4 @@
-# expect	script	tool	agent (- for none)	input (Bash: command; Edit/Write: file_path)
+# expect	script	tool	agent (- for none)	input (Bash: command; Edit/Write: file_path)	cwd (optional, default /tmp)
 # --- guard-bash: reads and normal work pass
 allow	guard-bash	Bash	-	gh issue view 11
 allow	guard-bash	Bash	-	gh pr view 23 --json state
@@ -103,7 +103,9 @@ deny	guard-bash	Bash	reviewer	gh issue comment 16 --body "hi"
 deny	guard-bash	Bash	reviewer	gh pr merge 30
 deny	guard-bash	Bash	reviewer	gh api graphql -f query='mutation{resolveReviewThread(input:{threadId:"X"}){thread{isResolved}}}'
 # --- guard-reviewer: reads, checks out and runs tests; never changes code or approves
-allow	guard-reviewer	Bash	reviewer	gh pr checkout 30
+allow	guard-reviewer	Bash	reviewer	gh pr checkout 30	/home/u/fenix/.claude/worktrees/review-30
+deny	guard-reviewer	Bash	reviewer	gh pr checkout 30	/home/u/fenix
+deny	guard-reviewer	Bash	reviewer	git switch 11-monorepo-base	/home/u/fenix
 allow	guard-reviewer	Bash	reviewer	gh pr diff 30
 allow	guard-reviewer	Bash	reviewer	git log --oneline origin/main..HEAD
 allow	guard-reviewer	Bash	reviewer	pnpm install --frozen-lockfile && pnpm test
@@ -124,3 +126,7 @@ allow	guard-bash	Bash	-	git push origin --delete 11-monorepo-base
 deny	guard-bash	Bash	-	git push origin --delete main
 allow	guard-bash	Bash	-	git ls-remote --heads origin 11-monorepo-base
 allow	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue close 16 --reason completed
+# --- guard-worker: branches only inside a worktree, never in the main checkout
+allow	guard-worker	Bash	worker	git fetch origin && git switch -c 11-monorepo-base origin/main	/home/u/fenix/.claude/worktrees/11-base
+deny	guard-worker	Bash	worker	git fetch origin && git switch -c 11-monorepo-base origin/main	/home/u/fenix
+deny	guard-worker	Bash	worker	git checkout -b 11-monorepo-base	/home/u/fenix

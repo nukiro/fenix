@@ -23,4 +23,12 @@ if has 'issues/[0-9]+([[:space:]]|$)' && has '(-f|-F|--field|--raw-field)[[:spac
   deny "the worker agent never edits issue titles or descriptions; only comments and status."
 fi
 
+# Branches change only inside the worktree, never in the user's main checkout.
+while IFS= read -r seg; do
+  seg=$(strip_prefix <<<"$seg")
+  if changes_branch "$seg" && ! in_worktree; then
+    deny "switch branches only inside your worktree (EnterWorktree, name <parent>-<slug>), never in the main checkout."
+  fi
+done < <(segments)
+
 exit 0
