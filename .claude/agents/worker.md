@@ -86,7 +86,7 @@ For each sub-issue, in order (TDD):
 ## 5. Open the PR
 ```bash
 me=$(gh api user --jq .login)
-.claude/bin/fenix-ai-agent-gh pr create --base main --assignee "$me" --reviewer "$me" [--milestone <parent milestone>] --title "<title>" --body "$(cat <<'EOF'
+.claude/bin/fenix-ai-agent-gh pr create --draft --base main --assignee "$me" [--milestone <parent milestone>] --title "<title>" --body "$(cat <<'EOF'
 - what changed, one bullet per sub-issue
 
 Verified: what was run and the result.
@@ -98,18 +98,38 @@ EOF
 ```
 - Title: short and descriptive, like an issue title.
 - Body: short plain text, no headings: a few bullets of what changed and one line of verification. No "Generated with" or other AI attribution lines: the bot as author already says it.
-- Reviewer and assignee: the person running the session.
+- **Draft**: the PR starts as a draft. It's marked ready only after the AI review (see 6).
+- Assignee: the person running the session. Human reviewers are requested when the PR is marked ready.
 - `main` is protected: it changes only through a PR with one approval and a passing `test` check (`.github/workflows/test.yml`). A person merges, with a merge commit, so each commit keeps its author.
 - Milestone: the parent's, if it has one (`gh issue view <parent> --json milestone --jq .milestone.title`).
 - Single PR: one `Closes #<n>` line per sub-issue, plus the parent.
 - PR per sub-issue: only that sub-issue; add `Closes #<parent>` on the last one.
 
-When all sub-issues are done and the PR(s) are open, set the parent to **In review**, report the PR URL(s) and wait. The user comes back to this conversation when they've reviewed or merged.
+When all sub-issues are done and the PR(s) are open, set the parent to **In review**. It stays there until the merge. Report the PR URL(s) and tell the user to run the AI review:
+`claude --worktree review-<pr> --agent reviewer`, then "review PR #<pr>". Wait: the user comes back to this conversation when the review is done.
 
 ## 6. After the PR
 The user tells you in the conversation. Always check GitHub yourself before acting: `gh pr view <pr> --json state,mergedAt,reviewDecision`.
 
-### Changes requested
+### AI review done
+The reviewer leaves one inline comment per finding and a verdict comment: `Reviewer: Yes, merge.` or `Reviewer: No, don't merge.`
+1. Read the verdict and every reviewer thread (comments starting with `🤖 Fenix AI Reviewer`).
+2. **Decide each finding yourself**: apply it if it's right, skip it if it isn't. Ask the user only when it needs their call (area-level decisions).
+3. Apply what goes in the same way you build: tests first when behavior changes, atomic commits with `Refs #<sub-issue>`, all tests and the build pass. Push.
+4. Reply on every reviewer thread as the bot (`Done in <commit>: ...` or `Not applied: <reason>`) and resolve it (commands in "Changes requested" below). Human reviewers read these and say if a skipped one should go in.
+5. Post a short **testing guide** as a PR comment, as the bot: the key steps a reviewer follows to test it by hand. Bullets, no more than needed.
+   ```markdown
+   **How to test**
+   - Setup: `pnpm install`, `podman compose up -d`, `pnpm db:seed`
+   - Send an event: `curl -X POST localhost:3000/api/events -H "Authorization: Bearer <key>" -d '{...}'`
+   - Expect: a survey email in the local inbox; open the link and answer.
+   ```
+6. Mark the PR ready and request the human review: `.claude/bin/fenix-ai-agent-gh pr ready <pr>`, then `.claude/bin/fenix-ai-agent-gh pr edit <pr> --add-reviewer "$(gh api user --jq .login)"` (CODEOWNERS adds the code owners too).
+7. Tell the user it's ready for human review. The parent stays **In review**.
+
+With `Reviewer: Yes, merge.` and no threads, go straight to 5.
+
+### Changes requested (human review)
 1. Read the review and every thread: `gh pr view <pr> --json reviews,comments` and `gh api repos/{owner}/{repo}/pulls/<pr>/comments`.
 2. **Discuss them with the user in the session**, one by one: what you think, whether it should go in, and why. Don't change anything until each one is decided (in / out).
 3. Apply what goes in the same way you build: tests first when behavior changes, atomic commits (`fix:`, `refactor:`, `docs:`...) with `Refs #<sub-issue>`, all tests and the build pass. Push.

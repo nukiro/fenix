@@ -52,8 +52,13 @@ while IFS= read -r seg; do
   fi
 
   # GitHub writes go through the bot (.claude/bin/fenix-ai-agent-gh), never plain gh.
+  # Only exception: the reviewer posts its PR review and verdict as the PR's assignee.
   if [[ "$prog" =~ (^|/)gh$ ]]; then
     rest=${seg#*gh}
+    if [[ "$agent" == "reviewer" ]] \
+      && grep -Eq '^[[:space:]]+(pr[[:space:]]+comment[[:space:]]|api[[:space:]]+[^[:space:]]*pulls/[^/[:space:]]+/reviews([[:space:]]|$))' <<<"$rest"; then
+      continue
+    fi
     if grep -Eq '^[[:space:]]+(issue|pr)[[:space:]]+(create|edit|comment|close|reopen|delete|transfer|lock|unlock|pin|unpin|develop|review|ready|merge)([[:space:]]|$)' <<<"$rest" \
       || grep -Eq '^[[:space:]]+(label|release|repo|secret|variable|ruleset|workflow)[[:space:]]+(create|edit|delete|clone|upload|rename|archive|set|enable|disable|run)([[:space:]]|$)' <<<"$rest"; then
       deny "GitHub writes go through the bot: use .claude/bin/fenix-ai-agent-gh instead of gh. For repo admin settings, ask the user to run the command with '!'."

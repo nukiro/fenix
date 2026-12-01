@@ -94,6 +94,31 @@ allow	guard-bash	Bash	-	sed -n '1,5p' STACK.md
 allow	guard-bash	Bash	-	git diff CLAUDE.md
 allow	guard-bash	Bash	-	head -3 README.md > /tmp/x.txt
 allow	guard-bash	Bash	-	wc -l STACK.md 2>&1
+# --- guard-bash: the reviewer writes PR reviews and comments as the assignee; nothing else
+allow	guard-bash	Bash	reviewer	gh api repos/nukiro/fenix/pulls/30/reviews --input /tmp/review.json
+allow	guard-bash	Bash	reviewer	gh pr comment 30 --body "Reviewer: Yes, merge."
+deny	guard-bash	Bash	-	gh api repos/nukiro/fenix/pulls/30/reviews --input /tmp/review.json
+deny	guard-bash	Bash	worker	gh pr comment 30 --body "hi"
+deny	guard-bash	Bash	reviewer	gh issue comment 16 --body "hi"
+deny	guard-bash	Bash	reviewer	gh pr merge 30
+deny	guard-bash	Bash	reviewer	gh api graphql -f query='mutation{resolveReviewThread(input:{threadId:"X"}){thread{isResolved}}}'
+# --- guard-reviewer: reads, checks out and runs tests; never changes code or approves
+allow	guard-reviewer	Bash	reviewer	gh pr checkout 30
+allow	guard-reviewer	Bash	reviewer	gh pr diff 30
+allow	guard-reviewer	Bash	reviewer	git log --oneline origin/main..HEAD
+allow	guard-reviewer	Bash	reviewer	pnpm install --frozen-lockfile && pnpm test
+allow	guard-reviewer	Bash	reviewer	gh api repos/nukiro/fenix/pulls/30/reviews --input /tmp/review.json
+allow	guard-reviewer	Bash	reviewer	jq -n '{event: "COMMENT", comments: []}' > /tmp/review.json
+allow	guard-reviewer	Bash	reviewer	gh pr view 30 --json reviews --jq '.reviews[] | select(.state=="APPROVED") | .author.login'
+deny	guard-reviewer	Edit	reviewer	/home/u/fenix/.claude/worktrees/review-30/packages/core/src/event.ts
+deny	guard-reviewer	Write	reviewer	/tmp/review.json
+deny	guard-reviewer	Bash	reviewer	git commit -m "fix: x"
+deny	guard-reviewer	Bash	reviewer	git push
+deny	guard-reviewer	Bash	reviewer	gh pr review 30 --approve
+deny	guard-reviewer	Bash	reviewer	gh pr review 30 --request-changes --body x
+deny	guard-reviewer	Bash	reviewer	jq -n '{event: "APPROVE"}' > /tmp/review.json
+deny	guard-reviewer	Bash	reviewer	gh api repos/nukiro/fenix/pulls/30/reviews -f event=REQUEST_CHANGES
+deny	guard-reviewer	Bash	reviewer	.claude/bin/fenix-ai-agent-gh pr comment 30 --body x
 # --- after merge: the cleanup the worker agent does
 allow	guard-bash	Bash	-	git push origin --delete 11-monorepo-base
 deny	guard-bash	Bash	-	git push origin --delete main

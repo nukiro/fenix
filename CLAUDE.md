@@ -19,10 +19,12 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 ## Agents
 - `planner` (`.claude/agents/planner.md`): discusses what to build and creates a GitHub parent issue plus its sub-issues. Start it with `claude --agent planner`.
 - `worker` (`.claude/agents/worker.md`): claims one parent issue, plans all its sub-issues for one user OK, then builds them one by one with TDD, each working before the next. Only touches issue comments and status, never descriptions. One PR per parent by default; one per sub-issue on request. Start it in a worktree: `claude --worktree <name> --agent worker`.
+- `reviewer` (`.claude/agents/reviewer.md`): independent AI review of a draft PR, on behalf of its assignee, at the strictness in `.claude/review.json`. One inline comment per finding and a Yes/No verdict. Start it in a worktree: `claude --worktree review-<pr> --agent reviewer`.
 
 ## AI identity
 Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so it's easy to tell from human work.
 - GitHub writes (issues, comments, status, PRs): always through `.claude/bin/fenix-ai-agent-gh` instead of `gh`. Plain `gh` is for reads only.
+- Exception: the `reviewer` posts its review and verdict with the PR assignee's account, each comment marked `🤖 Fenix AI Reviewer (on behalf of @<assignee>)`.
 - The app's private key lives outside the repo, at `~/.config/fenix-ai-agent/private-key.pem`.
 
 ## Guardrails

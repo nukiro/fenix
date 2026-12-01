@@ -5,6 +5,7 @@ input=$(cat)
 tool=$(jq -r '.tool_name // ""' <<<"$input")
 cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
 file=$(jq -r '.tool_input.file_path // .tool_input.notebook_path // ""' <<<"$input")
+agent=$(jq -r '.agent_type // ""' <<<"$input")
 
 deny() {
   printf 'Blocked by fenix guardrails: %s\n' "$1" >&2
