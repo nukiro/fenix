@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Run `gh` as the Fenix AI Agent GitHub App (slug fenix-ai-agent), so everything AI agents write on GitHub
+# (issues, comments, status, PRs) shows up as the app's bot, not as a person.
+#
+# Usage: .claude/bin/fenix-ai-agent-gh <gh args...>
+# Needs:
+#   FENIX_AGENT_APP_ID  App ID (set in .claude/settings.json)
+#   FENIX_AGENT_KEY     Private key path (default: ~/.config/fenix-ai-agent/private-key.pem)
+set -euo pipefail
+
+app_id="${FENIX_AGENT_APP_ID:?FENIX_AGENT_APP_ID is not set}"
+key="${FENIX_AGENT_KEY:-$HOME/.config/fenix-ai-agent/private-key.pem}"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/fenix-ai-agent/token"
+api="https://api.github.com"
+
+[[ -r "$key" ]] || { echo "fenix-ai-agent-gh: private key not found at $key" >&2; exit 1; }
+
+b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+repo_slug() {
+  git remote get-url origin | sed -E 's#^(git@github\.com:|https://github\.com/)##; s#\.git$##'
+}
+
+app_jwt() {
+  local now header payload sig
+  now=$(date +%s)
+  header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+  payload=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $((now - 60)) $((now + 540)) "$app_id" | b64url)
+  sig=$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$key" -binary | b64url)
+  printf '%s.%s.%s' "$header" "$payload" "$sig"
+}
+
+installation_token() {
+  local now exp tok jwt inst resp
+  now=$(date +%s)
+  if [[ -r "$cache" ]]; then
+    read -r exp tok < "$cache" || true
+    if [[ -n "${tok:-}" ]] && (( exp - now > 300 )); then
+      printf '%s' "$tok"
+      return
+    fi
+  fi
+  jwt=$(app_jwt)
+  inst=$(curl -fsS -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
+    "$api/repos/$(repo_slug)/installation" | jq -r .id)
+  resp=$(curl -fsS -X POST -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
+    "$api/app/installations/$inst/access_tokens")
+  tok=$(jq -r .token <<<"$resp")
+  exp=$(date -d "$(jq -r .expires_at <<<"$resp")" +%s)
+  mkdir -p "$(dirname "$cache")"
+  (umask 077 && printf '%s %s\n' "$exp" "$tok" > "$cache")
+  printf '%s' "$tok"
+}
+
+GH_TOKEN="$(installation_token)" exec gh "$@"
