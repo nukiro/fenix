@@ -11,6 +11,16 @@ deny() {
   exit 2
 }
 
+# Let the call through only after the user confirms it.
+ask() {
+  jq -n --arg r "fenix guardrails: $1" \
+    '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $r}}'
+  exit 0
+}
+
+# A markdown path as a word: no spaces, quotes or shell operators, ending in .md.
+MD_PATH='[^[:space:]"'"'"'&|;<>]+\.md([[:space:]"'"'"']|$)'
+
 # One simple command per line: split on ; && || | and newlines.
 segments() {
   sed -E 's/(\&\&|\|\||;|\|)/\n/g' <<<"$cmd"

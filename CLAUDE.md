@@ -28,6 +28,7 @@ Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so
 ## Guardrails
 - Agent rules are enforced by hooks in `.claude/hooks/` and permissions in `.claude/settings.json`. Tests: `.claude/hooks/tests/run.sh`.
 - If a hook blocks you, don't work around it: tell the user.
+- Any change to a markdown (`.md`) file asks the user first: they're the docs.
 
 ## Issues
 - Work is tracked in GitHub issues (`gh` CLI). The `create-issue` skill (`.claude/skills/create-issue/`) defines the details.

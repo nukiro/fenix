@@ -77,3 +77,19 @@ deny	guard-planner	Edit	planner	/home/u/fenix/STACK.md
 deny	guard-planner	Write	planner	/home/u/fenix/notes.md
 deny	guard-planner	Bash	planner	git commit -m "docs: x"
 deny	guard-planner	Bash	planner	git add . && git push
+# --- guard-bash: any change to a markdown file asks the user
+ask	guard-bash	Bash	-	echo "x" > STACK.md
+ask	guard-bash	Bash	-	cat >> docs/guide.md <<'EOF'
+ask	guard-bash	Bash	-	sed -i 's/a/b/' CLAUDE.md
+ask	guard-bash	Bash	-	printf x | tee -a STACK.md
+ask	guard-bash	Bash	-	mv NOTES.md docs/NOTES.md
+ask	guard-bash	Bash	-	rm CONVENTIONS.md
+ask	guard-bash	Bash	-	python3 - CLAUDE.md <<'PY'
+ask	guard-bash	Bash	-	git rm STACK.md
+ask	guard-bash	Bash	-	git checkout -- .claude/agents/work.md
+allow	guard-bash	Bash	-	cat STACK.md
+allow	guard-bash	Bash	-	grep -n Guardrails CLAUDE.md
+allow	guard-bash	Bash	-	sed -n '1,5p' STACK.md
+allow	guard-bash	Bash	-	git diff CLAUDE.md
+allow	guard-bash	Bash	-	head -3 README.md > /tmp/x.txt
+allow	guard-bash	Bash	-	wc -l STACK.md 2>&1

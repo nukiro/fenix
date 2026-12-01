@@ -28,9 +28,18 @@ if has 'GIT_(AUTHOR|COMMITTER)_(NAME|EMAIL)=' \
   deny "don't change commit authorship; it's set in .claude/settings.json."
 fi
 
+md_write=""
 while IFS= read -r seg; do
   seg=$(strip_prefix <<<"$seg")
   prog=${seg%%[[:space:]]*}
+
+  # Markdown files are the docs: any change to them asks the user first.
+  if grep -Eq ">>?[[:space:]]*$MD_PATH" <<<"$seg" \
+    || { [[ "$prog" =~ ^(tee|mv|cp|rm|truncate|touch|python|python3|perl)$ ]] && grep -Eq "$MD_PATH" <<<"$seg"; } \
+    || { [[ "$prog" == "sed" ]] && grep -Eq '[[:space:]](-i|--in-place)' <<<"$seg" && grep -Eq "$MD_PATH" <<<"$seg"; } \
+    || { [[ "$prog" == "git" ]] && grep -Eq '[[:space:]](rm|mv|restore|checkout)[[:space:]]' <<<"$seg" && grep -Eq "$MD_PATH" <<<"$seg"; }; then
+    md_write=1
+  fi
 
   # No force-push, no push to main.
   if [[ "$prog" == "git" ]] && grep -Eq '(^|[[:space:]])push([[:space:]]|$)' <<<"$seg"; then
@@ -61,5 +70,7 @@ while IFS= read -r seg; do
     fi
   fi
 done < <(segments)
+
+[[ -n "$md_write" ]] && ask "this command changes a markdown (.md) file. Docs change only with the user's OK."
 
 exit 0

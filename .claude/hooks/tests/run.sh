@@ -17,10 +17,12 @@ while IFS=$'\t' read -r expect script tool agent input; do
   payload=$(jq -n --arg t "$tool" --arg a "$agent" --argjson i "$tool_input" \
     '{hook_event_name: "PreToolUse", tool_name: $t, tool_input: $i, cwd: "/tmp"} + (if $a == "-" then {} else {agent_type: $a} end)')
 
-  err=$(printf '%s' "$payload" | "$hooks/$script.sh" 2>&1 >/dev/null)
+  errfile=$(mktemp)
+  out=$(printf '%s' "$payload" | "$hooks/$script.sh" 2>"$errfile")
   code=$?
+  err=$(cat "$errfile"); rm -f "$errfile"
   case $code in
-    0) got=allow ;;
+    0) got=$(jq -r '.hookSpecificOutput.permissionDecision // "allow"' <<<"${out:-{\}}" 2>/dev/null || echo allow) ;;
     2) got=deny ;;
     *) got="error($code)" ;;
   esac

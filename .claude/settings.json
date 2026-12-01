@@ -10,9 +10,7 @@
       "Read(~/.cache/fenix-ai-agent/**)"
     ],
     "ask": [
-      "Edit(**/FOUNDATIONS.md)",
-      "Edit(**/MANIFESTO.md)",
-      "Edit(**/versions/**)"
+      "Edit(**/*.md)"
     ]
   },
   "hooks": {
