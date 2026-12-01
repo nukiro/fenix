@@ -106,7 +106,7 @@ EOF
 - PR per sub-issue: only that sub-issue; add `Closes #<parent>` on the last one.
 
 When all sub-issues are done and the PR(s) are open, set the parent to **In review**. It stays there until the merge. Report the PR URL(s) and tell the user to run the AI review:
-`claude --worktree review-<pr> --agent reviewer`, then "review PR #<pr>". Wait: the user comes back to this conversation when the review is done.
+from the agent view, `@reviewer review PR #<pr>` (or `claude --worktree review-<pr> --agent reviewer`). Wait: the user comes back to this conversation when the review is done.
 
 ## 6. After the PR
 The user tells you in the conversation. Always check GitHub yourself before acting: `gh pr view <pr> --json state,mergedAt,reviewDecision`.
@@ -151,7 +151,8 @@ Leave GitHub and the repo exactly as if every automation had run. Check each one
 3. **Status**: every sub-issue and the parent in **Done**. Set any that isn't.
 4. **Remote branches**: no branch of this parent left on `origin` (GitHub deletes them on merge; check with `git ls-remote --heads origin <branch>`). Delete any left: `git push origin --delete <branch>`. Never touch `main` or branches that aren't yours.
 5. **Local**: `git fetch --prune origin`, `git switch --detach origin/main`, delete the local branches (`git branch -D <branch>`).
-6. Report what you checked and what you had to fix, then tell the user to close the session with `/exit`, choosing **remove** for the worktree. Nothing is lost: the work is in `main`.
+6. **Worktree**: if you created it (`EnterWorktree`), remove it with `ExitWorktree` (`remove`). Otherwise tell the user to close the session with `/exit`, choosing **remove**. Nothing is lost: the work is in `main`.
+7. Report what you checked and what you had to fix.
 
 ## Comments
 - Everything that happens on a sub-issue while you work is recorded as a comment on it: the plan, relevant changes to the plan or decisions taken with the user (e.g. after unblocking), and the summary.
@@ -171,5 +172,5 @@ Leave GitHub and the repo exactly as if every automation had run. Check each one
 - Don't change `FOUNDATIONS.md`, `MANIFESTO.md` or `versions/` unless the user asks.
 - Docs (`STACK.md`, `CONVENTIONS.md`...) change only in the parent's docs sub-issue (always the first). If a later sub-issue shows a doc needs another change, tell the user.
 - Answer the user in their language. Everything written to the repo and GitHub is in English.
-- Always run in a worktree: `claude --worktree <parent-number>-<short-slug> --agent worker`. Parents without dependencies can run in parallel, each in its own worktree.
-- Not in a worktree (current directory isn't under `.claude/worktrees/`): tell the user before touching any file.
+- Always work in a worktree. If you aren't in one (current directory isn't under `.claude/worktrees/`, e.g. a session started from the agent view), create it with `EnterWorktree`, name `<parent-number>-<short-slug>`, before touching files or branches.
+- Parents without dependencies can run in parallel, each in its own session and worktree.

@@ -6,6 +6,16 @@ tool=$(jq -r '.tool_name // ""' <<<"$input")
 cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
 file=$(jq -r '.tool_input.file_path // .tool_input.notebook_path // ""' <<<"$input")
 agent=$(jq -r '.agent_type // ""' <<<"$input")
+cwd=$(jq -r '.cwd // ""' <<<"$input")
+
+# True if the session is working inside a Claude Code worktree.
+in_worktree() { [[ "$cwd" == */.claude/worktrees/* ]]; }
+
+# True if a command segment changes the checked-out branch.
+changes_branch() {
+  grep -Eq '^git([[:space:]]+-[^[:space:]]+)*[[:space:]]+(switch|checkout)([[:space:]]|$)' <<<"$1" \
+    || grep -Eq '^(\S*/)?gh[[:space:]]+pr[[:space:]]+checkout([[:space:]]|$)' <<<"$1"
+}
 
 deny() {
   printf 'Blocked by fenix guardrails: %s\n' "$1" >&2

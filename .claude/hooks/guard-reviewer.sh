@@ -25,6 +25,9 @@ while IFS= read -r seg; do
   if grep -Eq '^git([[:space:]]+-[^[:space:]]+)*[[:space:]]+(add|commit|push|merge|rebase|reset|restore|stash|cherry-pick|revert|tag)([[:space:]]|$)' <<<"$seg"; then
     deny "the reviewer never commits or pushes."
   fi
+  if changes_branch "$seg" && ! in_worktree; then
+    deny "check out the PR only inside a worktree (EnterWorktree, name review-<pr>), never in the main checkout."
+  fi
 done < <(segments)
 
 exit 0
