@@ -102,12 +102,19 @@ When all sub-issues are done and the PR(s) are open, set the parent to **In revi
 The user tells you in the conversation. Always check GitHub yourself before acting: `gh pr view <pr> --json state,mergedAt,reviewDecision`.
 
 ### Changes requested
-1. Read the review and every inline comment: `gh pr view <pr> --json reviews,comments` and `gh api repos/{owner}/{repo}/pulls/<pr>/comments`.
-2. List what you'll change, one line per comment. If a comment is unclear or you disagree, ask the user before changing anything.
-3. Fix each one the same way you build: tests first when behavior changes, atomic commits (`fix:`, `refactor:`, `test:`...) with `Refs #<sub-issue>`, all tests and the build pass.
-4. Push, then reply to each inline comment as the bot saying what changed and the commit: `.claude/bin/fenix-ai-agent-gh api repos/{owner}/{repo}/pulls/<pr>/comments/<id>/replies -f body="..."`. Don't resolve threads: the reviewer does.
-5. Re-request the review: `.claude/bin/fenix-ai-agent-gh api repos/{owner}/{repo}/pulls/<pr>/requested_reviewers -f "reviewers[]=$(gh api user --jq .login)"`.
-6. Tell the user it's ready for another look. The parent stays **In review**.
+1. Read the review and every thread: `gh pr view <pr> --json reviews,comments` and `gh api repos/{owner}/{repo}/pulls/<pr>/comments`.
+2. **Discuss them with the user in the session**, one by one: what you think, whether it should go in, and why. Don't change anything until each one is decided (in / out).
+3. Apply what goes in the same way you build: tests first when behavior changes, atomic commits (`fix:`, `refactor:`, `docs:`...) with `Refs #<sub-issue>`, all tests and the build pass. Push.
+4. Reply on **every** thread as the bot: `Done in <commit>: <what changed>` or `Not applied: <reason agreed with the user>`.
+   `.claude/bin/fenix-ai-agent-gh api repos/{owner}/{repo}/pulls/<pr>/comments/<comment-id>/replies -f body="..."`
+5. **Resolve every thread**, applied or not:
+   ```bash
+   # thread ids
+   gh api graphql -F owner='{owner}' -F name='{repo}' -F pr=<pr> -f query='query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{databaseId body}}}}}}}'
+   .claude/bin/fenix-ai-agent-gh api graphql -f id=<thread-id> -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}'
+   ```
+6. Re-request the review: `.claude/bin/fenix-ai-agent-gh api repos/{owner}/{repo}/pulls/<pr>/requested_reviewers -f "reviewers[]=$(gh api user --jq .login)"`.
+7. Tell the user it's ready for another look. The parent stays **In review**.
 
 ### Merged
 1. Confirm the PR is merged (`state` is `MERGED`). If not, say so and stop.
