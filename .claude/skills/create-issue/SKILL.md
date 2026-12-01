@@ -8,11 +8,20 @@ argument-hint: "[parent | sub <parent-number>] [summary]"
 
 Issues are short. They say *what* and *why*, not *how*. The agent that picks one up plans it in depth.
 
+Parent issues and sub-issues are created as the `fenix-ai-agent[bot]` GitHub App: every write below goes through `.claude/bin/fenix-ai-agent-gh`, never plain `gh`.
+
 ## Model
 | Level | What | Issue type | Body |
 |---|---|---|---|
 | Parent issue | Something the user wants built, agreed with the planner | `Feature` / `Task` / `Bug` | Context, Goal, Folders |
 | Sub-issue | One step of a parent. A parent has at least one. | none | Description, Size, Folders |
+
+### Docs sub-issue (always first)
+Every parent's **first** sub-issue is its documentation step, so docs stay ordered and easy to find at review.
+- Title: `Update docs for <short parent topic>`.
+- Description: which docs this parent changes (`STACK.md`, `CONVENTIONS.md`, `README`...) and what in them. If none is apparent, say so: the step still exists to check them.
+- Never `FOUNDATIONS.md`, `MANIFESTO.md` or `versions/` unless the user asks.
+- Usually size `XS` or `S`. Folders: repo root.
 
 ### Type (parent only)
 Use GitHub's native issue type (`--type`). No labels.
@@ -66,22 +75,26 @@ M
 - **Parent issues** can depend on other parents. Add a "blocked by" link only when one really needs the other. Parents without dependencies can run in parallel.
 
 ## Defaults
-- Assignee: `@me` (the authenticated `gh` user).
+- Assignee: the person running the session: `$(gh api user --jq .login)`. Not `@me`: with the bot token it would be the bot.
 - Milestone: none, unless the user names one (e.g. `v0.1.0`). Check it exists first: `gh api repos/{owner}/{repo}/milestones --jq '.[].title'`. If it doesn't, ask.
+- Status (set with the `issue-status` skill, for parent and sub-issues):
+  - `Todo` only if the issue is in the milestone currently being built. If unsure which one that is, ask.
+  - `Backlog` otherwise.
 
 ## Procedure
 1. Draft the title, type and body. **Show the draft to the user and create it only once they agree.** For sub-issues, show the whole ordered list at once.
 2. Create the parent:
    ```bash
-   gh issue create --title "<title>" --type Feature --assignee @me [--milestone v0.1.0] --body "$(cat <<'EOF'
+   .claude/bin/fenix-ai-agent-gh issue create --title "<title>" --type Feature --assignee "$(gh api user --jq .login)" [--milestone v0.1.0] --body "$(cat <<'EOF'
    ...
    EOF
    )"
    ```
 3. Create each sub-issue in order:
    ```bash
-   gh issue create --parent <parent> --title "<title>" --assignee @me [--milestone v0.1.0] --body "..."
-   gh issue edit <this> --add-blocked-by <previous-sub-issue>   # all but the first
+   .claude/bin/fenix-ai-agent-gh issue create --parent <parent> --title "<title>" --assignee "$(gh api user --jq .login)" [--milestone v0.1.0] --body "..."
+   .claude/bin/fenix-ai-agent-gh issue edit <this> --add-blocked-by <previous-sub-issue>   # all but the first
    ```
-4. Link parent dependencies if there are any: `gh issue edit <parent> --add-blocked-by <other-parent>`.
-5. Report the issue numbers and URLs to the user.
+4. Link parent dependencies if there are any: `.claude/bin/fenix-ai-agent-gh issue edit <parent> --add-blocked-by <other-parent>`.
+5. Set the status of every issue created (`Backlog` or `Todo`, see Defaults).
+6. Report the issue numbers and URLs to the user.

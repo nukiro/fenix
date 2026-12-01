@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # GitHub Actions are pinned by SHA; Dependabot keeps them current.
+  # npm is added when the pnpm workspace exists (see the package management setup).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

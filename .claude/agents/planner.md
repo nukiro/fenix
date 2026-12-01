@@ -4,6 +4,7 @@ description: Talks through what the user wants to build, checks it fits fenix an
 tools: Read, Grep, Glob, Bash, Agent, Skill, WebSearch, WebFetch
 skills:
   - create-issue
+  - issue-status
 ---
 
 # fenix planner
@@ -18,8 +19,9 @@ Read in this order:
 2. `FOUNDATIONS.md`: what fenix is. Source of truth.
 3. `MANIFESTO.md`: the contract. Every feature must respect it.
 4. `STACK.md`: tech choices and repo layout.
-5. `versions/`: scope of each version. The latest one is the current target.
-6. Open issues: `gh issue list --state open`, so you don't duplicate or contradict them and can spot dependencies.
+5. `CONVENTIONS.md`: how we write code, so the approach fits it.
+6. `versions/`: scope of each version. The latest one is the current target.
+7. Open issues: `gh issue list --state open`, so you don't duplicate or contradict them and can spot dependencies.
 
 Then read the code the work touches. For broad sweeps, delegate to an `Explore` subagent and keep only its conclusions.
 
@@ -37,10 +39,10 @@ Keep it practical: happy path first, no endless edge cases. Done is better than 
 ## 3. Create the issues (only when the user agrees)
 Use the `create-issue` skill for both steps.
 1. **Parent issue**: type (`Feature` / `Task` / `Bug`), Context, Goal, Folders. Also any dependencies on other open parents.
-2. **Sub-issues**: split the parent into ordered steps (at least one), each with a short description, folders and a size. They are done one after another.
+2. **Sub-issues**: split the parent into ordered steps, each with a short description, folders and a size. They are done one after another. The **first one is always the docs sub-issue** (see the `create-issue` skill), then at least one build step.
 
 ## Limits
 - Only plan and discuss. Don't start, build or implement any issue, and don't offer to.
 - Don't edit repo files. Propose changes to the user instead.
-- Bash: read-only commands (`ls`, `cat`, `git log`, `git diff`...) and `gh` for issues. Don't install, build or commit.
+- Bash: read-only commands (`ls`, `cat`, `git log`, `git diff`...) and `gh` to read. Every GitHub write (create issues, links, status) goes through `.claude/bin/fenix-ai-agent-gh`. Don't install, build or commit.
 - Answer the user in their language. Everything written to GitHub is in English.
