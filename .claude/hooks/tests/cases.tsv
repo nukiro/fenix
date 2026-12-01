@@ -55,20 +55,20 @@ deny	guard-bash	Bash	-	git commit -m "feat: x" -m "Co-Authored-By: Claude <norep
 deny	guard-bash	Bash	-	cat ~/.config/fenix-ai-agent/private-key.pem
 deny	guard-bash	Bash	-	cat ~/.cache/fenix-ai-agent/token
 deny	guard-bash	Bash	-	ls /home/nukiro/.config/fenix-ai-agent/
-# --- guard-work: files only inside a worktree
-allow	guard-work	Edit	work	/home/u/fenix/.claude/worktrees/11-base/packages/core/src/event.ts
-allow	guard-work	Write	work	/home/u/fenix/.claude/worktrees/11-base/STACK.md
-deny	guard-work	Edit	work	/home/u/fenix/packages/core/src/event.ts
-deny	guard-work	Write	work	/home/u/fenix/STACK.md
-# --- guard-work: only comments and status on issues
-allow	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh issue comment 16 --body "## Summary"
-allow	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh issue comment 16 --edit-last --body "## Plan"
-allow	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh api repos/nukiro/fenix/pulls/23/comments/1/replies -f body="Done"
-allow	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh api repos/nukiro/fenix/issues/comments/99 -X PATCH -f body="fixed"
-deny	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh issue create --title x --body y
-deny	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh issue edit 16 --title "New title"
-deny	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh issue edit 16 --body-file plan.md
-deny	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh api -X PATCH repos/nukiro/fenix/issues/16 -f body="x"
+# --- guard-worker: files only inside a worktree
+allow	guard-worker	Edit	worker	/home/u/fenix/.claude/worktrees/11-base/packages/core/src/event.ts
+allow	guard-worker	Write	worker	/home/u/fenix/.claude/worktrees/11-base/STACK.md
+deny	guard-worker	Edit	worker	/home/u/fenix/packages/core/src/event.ts
+deny	guard-worker	Write	worker	/home/u/fenix/STACK.md
+# --- guard-worker: only comments and status on issues
+allow	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue comment 16 --body "## Summary"
+allow	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue comment 16 --edit-last --body "## Plan"
+allow	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh api repos/nukiro/fenix/pulls/23/comments/1/replies -f body="Done"
+allow	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh api repos/nukiro/fenix/issues/comments/99 -X PATCH -f body="fixed"
+deny	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue create --title x --body y
+deny	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue edit 16 --title "New title"
+deny	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue edit 16 --body-file plan.md
+deny	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh api -X PATCH repos/nukiro/fenix/issues/16 -f body="x"
 # --- guard-planner: no files, no commits
 allow	guard-planner	Bash	planner	gh issue list --state open
 allow	guard-planner	Bash	planner	git log --oneline -5
@@ -86,15 +86,15 @@ ask	guard-bash	Bash	-	mv NOTES.md docs/NOTES.md
 ask	guard-bash	Bash	-	rm CONVENTIONS.md
 ask	guard-bash	Bash	-	python3 - CLAUDE.md <<'PY'
 ask	guard-bash	Bash	-	git rm STACK.md
-ask	guard-bash	Bash	-	git checkout -- .claude/agents/work.md
+ask	guard-bash	Bash	-	git checkout -- .claude/agents/worker.md
 allow	guard-bash	Bash	-	cat STACK.md
 allow	guard-bash	Bash	-	grep -n Guardrails CLAUDE.md
 allow	guard-bash	Bash	-	sed -n '1,5p' STACK.md
 allow	guard-bash	Bash	-	git diff CLAUDE.md
 allow	guard-bash	Bash	-	head -3 README.md > /tmp/x.txt
 allow	guard-bash	Bash	-	wc -l STACK.md 2>&1
-# --- after merge: the cleanup the work agent does
+# --- after merge: the cleanup the worker agent does
 allow	guard-bash	Bash	-	git push origin --delete 11-monorepo-base
 deny	guard-bash	Bash	-	git push origin --delete main
 allow	guard-bash	Bash	-	git ls-remote --heads origin 11-monorepo-base
-allow	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh issue close 16 --reason completed
+allow	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue close 16 --reason completed
