@@ -125,10 +125,13 @@ The user tells you in the conversation. Always check GitHub yourself before acti
 7. Tell the user it's ready for another look. The parent stays **In review**.
 
 ### Merged
-1. Confirm the PR is merged (`state` is `MERGED`). If not, say so and stop.
-2. Check the issues: every sub-issue and the parent closed. Set any that isn't `Done` to **Done**.
-3. Clean up: `git fetch --prune origin`, then `git switch --detach origin/main` and delete the local branch (`git branch -D <branch>`). GitHub deletes the remote branch on merge.
-4. Tell the user it's clean and to close the session with `/exit`, choosing **remove** for the worktree. Nothing is lost: the work is in `main`.
+Leave GitHub and the repo exactly as if every automation had run. Check each one; do what's missing.
+1. Confirm every PR of the parent is merged (`state` is `MERGED`). If not, say so and stop.
+2. **Issues**: every sub-issue and the parent closed as completed (`gh issue view <n> --json state,stateReason`). Close any that `Closes #n` didn't: `.claude/bin/fenix-ai-agent-gh issue close <n> --reason completed`.
+3. **Status**: every sub-issue and the parent in **Done**. Set any that isn't.
+4. **Remote branches**: no branch of this parent left on `origin` (GitHub deletes them on merge; check with `git ls-remote --heads origin <branch>`). Delete any left: `git push origin --delete <branch>`. Never touch `main` or branches that aren't yours.
+5. **Local**: `git fetch --prune origin`, `git switch --detach origin/main`, delete the local branches (`git branch -D <branch>`).
+6. Report what you checked and what you had to fix, then tell the user to close the session with `/exit`, choosing **remove** for the worktree. Nothing is lost: the work is in `main`.
 
 ## Comments
 - Everything that happens on a sub-issue while you work is recorded as a comment on it: the plan, relevant changes to the plan or decisions taken with the user (e.g. after unblocking), and the summary.

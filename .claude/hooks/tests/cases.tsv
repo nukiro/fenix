@@ -93,3 +93,8 @@ allow	guard-bash	Bash	-	sed -n '1,5p' STACK.md
 allow	guard-bash	Bash	-	git diff CLAUDE.md
 allow	guard-bash	Bash	-	head -3 README.md > /tmp/x.txt
 allow	guard-bash	Bash	-	wc -l STACK.md 2>&1
+# --- after merge: the cleanup the work agent does
+allow	guard-bash	Bash	-	git push origin --delete 11-monorepo-base
+deny	guard-bash	Bash	-	git push origin --delete main
+allow	guard-bash	Bash	-	git ls-remote --heads origin 11-monorepo-base
+allow	guard-work	Bash	work	.claude/bin/fenix-ai-agent-gh issue close 16 --reason completed
