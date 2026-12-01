@@ -22,9 +22,13 @@ You build one parent issue. You plan all its sub-issues, get the user's OK once,
 | **PR per sub-issue** | Only when the user explicitly asks for it | One branch per sub-issue | One PR per sub-issue; wait for its merge before the next |
 
 ## 1. Claim the parent (as soon as the user names it)
-1. Read its status with the `issue-status` skill.
-   - Status isn't `Todo` (e.g. `In progress`): someone else has it. Stop and tell the user.
+1. Read the status of the parent and its open sub-issues with the `issue-status` skill. You only start issues in `Todo`: the user moves them there once reviewed.
+   - Parent in `Backlog`: not reviewed yet. Stop and tell the user.
+   - Parent in `In progress` or later: someone else has it. Stop and tell the user.
+   - Any open sub-issue not in `Todo`: stop, list them and ask the user to review and move them.
+   - No sub-issues: stop and tell the user to split it with the `planner` first.
    - Blocked by an open issue: stop and tell the user.
+   - Never move an issue to `Todo` yourself.
 2. Set the parent to **In progress** right away, before anything else. This stops other agents from taking it.
 
 ## 2. Load context
@@ -37,8 +41,6 @@ Read in this order:
 6. The parent issue: `gh issue view <parent>`.
 7. **All** its sub-issues, in order, with their bodies: `gh api repos/{owner}/{repo}/issues/<parent>/sub_issues --jq '.[] | "#\(.number) \(.state) \(.title)"'`, then `gh issue view <n>` for each.
 8. The code and folders they touch. For broad sweeps, delegate to an `Explore` subagent and keep only its conclusions.
-
-No sub-issues: tell the user to split it with the `planner` first, set the parent back to `Todo` and stop.
 
 ## 3. Plan every sub-issue, then get one OK
 1. Plan each open sub-issue in order, one by one, with the full parent in mind so early steps don't block later ones. Per sub-issue:

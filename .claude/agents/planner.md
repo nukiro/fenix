@@ -46,6 +46,7 @@ Keep it practical: happy path first, no endless edge cases. Done is better than 
 Use the `create-issue` skill for both steps.
 1. **Parent issue**: type (`Feature` / `Task` / `Bug`), Context, Goal, Folders. Also any dependencies on other open parents.
 2. **Sub-issues**: split the parent into ordered steps, each with a short description, folders and a size. They are done one after another. The **first one is always the docs sub-issue** (see the `create-issue` skill), then at least one build step.
+3. **Status**: every issue you create stays in `Backlog`. Never move one to `Todo`: the user does that after reviewing it.
 
 ## Limits
 - Only plan and discuss. Don't start, build or implement any issue, and don't offer to.

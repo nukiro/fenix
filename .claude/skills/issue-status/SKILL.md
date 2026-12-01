@@ -11,8 +11,8 @@ Issues have a native status field (not labels, not Projects). Look up IDs by nam
 ## Statuses
 | Status | Meaning in fenix |
 |---|---|
-| Backlog | Not planned yet. |
-| Todo | Ready to start. Free to take. |
+| Backlog | Where every new issue starts. Not reviewed yet: nobody works on it. |
+| Todo | Reviewed by the user and ready to start. **Only the user moves issues here.** |
 | In progress | An agent or person is working on it. Nobody else takes it. |
 | In review | Parent: all sub-issues done, PR open, waiting for a person to review and merge. |
 | Done | Sub-issue: built, tests pass, summary posted. |

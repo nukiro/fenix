@@ -77,9 +77,7 @@ M
 ## Defaults
 - Assignee: the person running the session: `$(gh api user --jq .login)`. Not `@me`: with the bot token it would be the bot.
 - Milestone: none, unless the user names one (e.g. `v0.1.0`). Check it exists first: `gh api repos/{owner}/{repo}/milestones --jq '.[].title'`. If it doesn't, ask.
-- Status (set with the `issue-status` skill, for parent and sub-issues):
-  - `Todo` only if the issue is in the milestone currently being built. If unsure which one that is, ask.
-  - `Backlog` otherwise.
+- Status: always `Backlog`, for parent and sub-issues (set with the `issue-status` skill). Only the user moves an issue to `Todo`, once they've reviewed it.
 
 ## Procedure
 1. Draft the title, type and body. **Show the draft to the user and create it only once they agree.** For sub-issues, show the whole ordered list at once.
@@ -96,5 +94,5 @@ M
    .claude/bin/fenix-ai-agent-gh issue edit <this> --add-blocked-by <previous-sub-issue>   # all but the first
    ```
 4. Link parent dependencies if there are any: `.claude/bin/fenix-ai-agent-gh issue edit <parent> --add-blocked-by <other-parent>`.
-5. Set the status of every issue created (`Backlog` or `Todo`, see Defaults).
+5. Set every issue created to `Backlog`.
 6. Report the issue numbers and URLs to the user.
