@@ -62,7 +62,7 @@ For each sub-issue, in order (TDD):
    - Can't make it work: stop and tell the user in the conversation. They'll unblock it with you. Don't comment the failure on the issue.
 5. **Commit atomically** as you go: one logical change per commit, so the reviewer can follow the path (e.g. tests, then implementation).
    - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`...). No `Co-Authored-By` trailer.
-   - Authorship comes from `.claude/settings.json` (author `fenix-ai-agent[bot]`, committer the person running the session). Don't override it with `--author` or git config.
+   - Authorship comes from `.claude/settings.json` (author `Fenix AI Agent`, linked to `fenix-ai-agent[bot]` by its email; committer the person running the session). Don't override it with `--author` or git config.
    - Footer `Refs #<sub-issue>` on every commit.
 6. **Push** the branch: `git push -u origin HEAD`.
 7. When everything passes: set it to **Done** and comment the summary on the sub-issue, brief and direct:
