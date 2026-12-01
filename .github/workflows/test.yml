@@ -19,6 +19,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Hook tests
+        run: .claude/hooks/tests/run.sh
+
       # Until the monorepo exists there is nothing to test; the job still reports so it can be required.
       - name: Check for a Node project
         id: project

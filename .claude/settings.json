@@ -3,5 +3,26 @@
     "FENIX_AGENT_APP_ID": "6004598",
     "GIT_AUTHOR_NAME": "Fenix AI Agent",
     "GIT_AUTHOR_EMAIL": "363422440+fenix-ai-agent[bot]@users.noreply.github.com"
+  },
+  "permissions": {
+    "deny": [
+      "Read(~/.config/fenix-ai-agent/**)",
+      "Read(~/.cache/fenix-ai-agent/**)"
+    ],
+    "ask": [
+      "Edit(**/FOUNDATIONS.md)",
+      "Edit(**/MANIFESTO.md)",
+      "Edit(**/versions/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bash.sh" }
+        ]
+      }
+    ]
   }
 }

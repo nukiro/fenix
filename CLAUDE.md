@@ -25,5 +25,9 @@ Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so
 - GitHub writes (issues, comments, status, PRs): always through `.claude/bin/fenix-ai-agent-gh` instead of `gh`. Plain `gh` is for reads only.
 - The app's private key lives outside the repo, at `~/.config/fenix-ai-agent/private-key.pem`.
 
+## Guardrails
+- Agent rules are enforced by hooks in `.claude/hooks/` and permissions in `.claude/settings.json`. Tests: `.claude/hooks/tests/run.sh`.
+- If a hook blocks you, don't work around it: tell the user.
+
 ## Issues
 - Work is tracked in GitHub issues (`gh` CLI). The `create-issue` skill (`.claude/skills/create-issue/`) defines the details.
