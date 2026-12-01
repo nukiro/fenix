@@ -78,11 +78,9 @@ For each sub-issue, in order (TDD):
 ```bash
 me=$(gh api user --jq .login)
 .claude/bin/fenix-ai-agent-gh pr create --base main --assignee "$me" --reviewer "$me" [--milestone <parent milestone>] --title "<title>" --body "$(cat <<'EOF'
-## Summary
 - what changed, one bullet per sub-issue
 
-## Verification
-- what was run and the result
+Verified: what was run and the result.
 
 Closes #<sub-issue>
 Closes #<parent>
@@ -90,7 +88,7 @@ EOF
 )"
 ```
 - Title: short and descriptive, like an issue title.
-- Body: short. Summary and verification in a few bullets. No "Generated with" or other AI attribution lines: the bot as author already says it.
+- Body: short plain text, no headings: a few bullets of what changed and one line of verification. No "Generated with" or other AI attribution lines: the bot as author already says it.
 - Reviewer and assignee: the person running the session.
 - Milestone: the parent's, if it has one (`gh issue view <parent> --json milestone --jq .milestone.title`).
 - Single PR: one `Closes #<n>` line per sub-issue, plus the parent.
