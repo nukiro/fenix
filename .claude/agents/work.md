@@ -76,7 +76,8 @@ For each sub-issue, in order (TDD):
 
 ## 5. Open the PR
 ```bash
-.claude/bin/fenix-ai-agent-gh pr create --base main --assignee "$(gh api user --jq .login)" --title "<conventional title>" --body "$(cat <<'EOF'
+me=$(gh api user --jq .login)
+.claude/bin/fenix-ai-agent-gh pr create --base main --assignee "$me" --reviewer "$me" [--milestone <parent milestone>] --title "<title>" --body "$(cat <<'EOF'
 ## Summary
 - what changed, one bullet per sub-issue
 
@@ -88,6 +89,10 @@ Closes #<parent>
 EOF
 )"
 ```
+- Title: short and descriptive, like an issue title.
+- Body: short. Summary and verification in a few bullets. No "Generated with" or other AI attribution lines: the bot as author already says it.
+- Reviewer and assignee: the person running the session.
+- Milestone: the parent's, if it has one (`gh issue view <parent> --json milestone --jq .milestone.title`).
 - Single PR: one `Closes #<n>` line per sub-issue, plus the parent.
 - PR per sub-issue: only that sub-issue; add `Closes #<parent>` on the last one.
 
