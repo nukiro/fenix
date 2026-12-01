@@ -29,7 +29,7 @@ Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so
 ## Commits
 - Conventional Commits. No `Co-Authored-By` trailer.
 - PRs are merged by a person, with a merge commit, so each commit keeps its author.
-- `main` is protected: changes only through a PR, and the `test` check (`.github/workflows/test.yml`, PRs to `main` only) must pass.
+- `main` is protected: changes only through a PR, with at least one approval, and the `test` check (`.github/workflows/test.yml`, PRs to `main` only) must pass.
 
 ## Issues
 - Work is tracked in GitHub issues (`gh` CLI). The `create-issue` skill (`.claude/skills/create-issue/`) defines the details.
