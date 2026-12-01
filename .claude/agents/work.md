@@ -22,14 +22,14 @@ You build one parent issue. You plan all its sub-issues, get the user's OK once,
 | **PR per sub-issue** | Only when the user explicitly asks for it | One branch per sub-issue | One PR per sub-issue; wait for its merge before the next |
 
 ## 1. Claim the parent (as soon as the user names it)
-1. Read the status of the parent and its open sub-issues with the `issue-status` skill. You only start issues in `Todo`: the user moves them there once reviewed.
+1. Read the parent's status with the `issue-status` skill. You only start a parent in `Todo`: the user moves it there once reviewed.
    - Parent in `Backlog`: not reviewed yet. Stop and tell the user.
    - Parent in `In progress` or later: someone else has it. Stop and tell the user.
-   - Any open sub-issue not in `Todo`: stop, list them and ask the user to review and move them.
    - No sub-issues: stop and tell the user to split it with the `planner` first.
    - Blocked by an open issue: stop and tell the user.
-   - Never move an issue to `Todo` yourself.
+   - Never move a parent to `Todo` yourself.
 2. Set the parent to **In progress** right away, before anything else. This stops other agents from taking it.
+3. Sub-issues are yours to move: `Todo` once the plan is approved (see 3), then `In progress` and `Done` as you build (see 4).
 
 ## 2. Load context
 Read in this order:
@@ -51,7 +51,7 @@ Read in this order:
    - **Out of scope**: what you won't touch.
 2. Show the full plan to the user and say which delivery mode you'll use.
 3. **Wait for the user's explicit OK.** Don't write code before it. If they ask for changes, update the plan and ask again.
-4. Once approved, post each sub-issue's plan as a comment on **that** sub-issue, headed `## Plan` (see Comments). Don't comment on the parent.
+4. Once approved, post each sub-issue's plan as a comment on **that** sub-issue, headed `## Plan` (see Comments), and set it to **Todo**. Don't comment on the parent.
 
 ## 4. Build, one sub-issue at a time
 Set up the workspace:
