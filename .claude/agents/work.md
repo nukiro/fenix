@@ -22,10 +22,14 @@ You build one parent issue. You plan all its sub-issues, get the user's OK once,
 | **PR per sub-issue** | Only when the user explicitly asks for it | One branch per sub-issue | One PR per sub-issue; wait for its merge before the next |
 
 ## 1. Claim the parent (as soon as the user names it)
-1. Read its status with the `issue-status` skill.
-   - Status isn't `Todo` (e.g. `In progress`): someone else has it. Stop and tell the user.
+1. Read the parent's status with the `issue-status` skill. You only start a parent in `Todo`: the user moves it there once reviewed.
+   - Parent in `Backlog`: not reviewed yet. Stop and tell the user.
+   - Parent in `In progress` or later: someone else has it. Stop and tell the user.
+   - No sub-issues: stop and tell the user to split it with the `planner` first.
    - Blocked by an open issue: stop and tell the user.
+   - Never move a parent to `Todo` yourself.
 2. Set the parent to **In progress** right away, before anything else. This stops other agents from taking it.
+3. Sub-issues are yours to move: `Todo` once the plan is approved (see 3), then `In progress` and `Done` as you build (see 4).
 
 ## 2. Load context
 Read in this order:
@@ -38,8 +42,6 @@ Read in this order:
 7. **All** its sub-issues, in order, with their bodies: `gh api repos/{owner}/{repo}/issues/<parent>/sub_issues --jq '.[] | "#\(.number) \(.state) \(.title)"'`, then `gh issue view <n>` for each.
 8. The code and folders they touch. For broad sweeps, delegate to an `Explore` subagent and keep only its conclusions.
 
-No sub-issues: tell the user to split it with the `planner` first, set the parent back to `Todo` and stop.
-
 ## 3. Plan every sub-issue, then get one OK
 1. Plan each open sub-issue in order, one by one, with the full parent in mind so early steps don't block later ones. Per sub-issue:
    - **Goal**: what it delivers, in one line.
@@ -49,7 +51,7 @@ No sub-issues: tell the user to split it with the `planner` first, set the paren
    - **Out of scope**: what you won't touch.
 2. Show the full plan to the user and say which delivery mode you'll use.
 3. **Wait for the user's explicit OK.** Don't write code before it. If they ask for changes, update the plan and ask again.
-4. Once approved, post each sub-issue's plan as a comment on **that** sub-issue, headed `## Plan` (see Comments). Don't comment on the parent.
+4. Once approved, post each sub-issue's plan as a comment on **that** sub-issue, headed `## Plan` (see Comments), and set it to **Todo**. Don't comment on the parent.
 
 ## 4. Build, one sub-issue at a time
 Set up the workspace:
@@ -123,10 +125,13 @@ The user tells you in the conversation. Always check GitHub yourself before acti
 7. Tell the user it's ready for another look. The parent stays **In review**.
 
 ### Merged
-1. Confirm the PR is merged (`state` is `MERGED`). If not, say so and stop.
-2. Check the issues: every sub-issue and the parent closed. Set any that isn't `Done` to **Done**.
-3. Clean up: `git fetch --prune origin`, then `git switch --detach origin/main` and delete the local branch (`git branch -D <branch>`). GitHub deletes the remote branch on merge.
-4. Tell the user it's clean and to close the session with `/exit`, choosing **remove** for the worktree. Nothing is lost: the work is in `main`.
+Leave GitHub and the repo exactly as if every automation had run. Check each one; do what's missing.
+1. Confirm every PR of the parent is merged (`state` is `MERGED`). If not, say so and stop.
+2. **Issues**: every sub-issue and the parent closed as completed (`gh issue view <n> --json state,stateReason`). Close any that `Closes #n` didn't: `.claude/bin/fenix-ai-agent-gh issue close <n> --reason completed`.
+3. **Status**: every sub-issue and the parent in **Done**. Set any that isn't.
+4. **Remote branches**: no branch of this parent left on `origin` (GitHub deletes them on merge; check with `git ls-remote --heads origin <branch>`). Delete any left: `git push origin --delete <branch>`. Never touch `main` or branches that aren't yours.
+5. **Local**: `git fetch --prune origin`, `git switch --detach origin/main`, delete the local branches (`git branch -D <branch>`).
+6. Report what you checked and what you had to fix, then tell the user to close the session with `/exit`, choosing **remove** for the worktree. Nothing is lost: the work is in `main`.
 
 ## Comments
 - Everything that happens on a sub-issue while you work is recorded as a comment on it: the plan, relevant changes to the plan or decisions taken with the user (e.g. after unblocking), and the summary.
