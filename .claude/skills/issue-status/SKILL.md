@@ -14,7 +14,7 @@ Issues have a native status field (not labels, not Projects). Look up IDs by nam
 | Backlog | Where every new issue starts. Not reviewed yet: nobody works on it. |
 | Todo | Ready to start. Parent: **only the user moves it here**, once reviewed. Sub-issue: the `worker` agent moves it here once its plan is approved. |
 | In progress | An agent or person is working on it. Nobody else takes it. |
-| In review | Parent: all sub-issues done, PR open, waiting for a person to review and merge. |
+| In review | Parent: all sub-issues done and PR open, until it's merged. Draft PR: AI review. Ready PR: human review. |
 | Done | Sub-issue: built, tests pass, summary posted. |
 | Not planned / Duplicate | Won't be done. |
 
