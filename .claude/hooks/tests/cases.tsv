@@ -15,6 +15,7 @@ allow	guard-bash	Bash	-	.claude/bin/fenix-ai-agent-gh issue comment 16 --body "#
 allow	guard-bash	Bash	-	.claude/bin/fenix-ai-agent-gh pr create --base main --title "Add seed" --body "x"
 allow	guard-bash	Bash	-	.claude/bin/fenix-ai-agent-gh api graphql -f id=X -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}'
 allow	guard-bash	Bash	-	gh issue list --state open --json number,title --jq '.[] | "#\(.number) \(.title)"'
+allow	guard-bash	Bash	-	gh api graphql -f query='{__schema{mutationType{fields{name}}}}'
 allow	guard-bash	Bash	-	git push -u origin HEAD 2>&1 | tail -2
 allow	guard-bash	Bash	-	git fetch origin && git switch -c 11-monorepo-base origin/main
 allow	guard-bash	Bash	-	git merge --ff-only origin/main
