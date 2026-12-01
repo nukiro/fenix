@@ -5,6 +5,12 @@ tools: Read, Grep, Glob, Bash, Agent, Skill, WebSearch, WebFetch
 skills:
   - create-issue
   - issue-status
+hooks:
+  PreToolUse:
+    - matcher: "Bash|Edit|Write|NotebookEdit"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guard-planner.sh'
 ---
 
 # fenix planner

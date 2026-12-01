@@ -3,6 +3,12 @@ name: work
 description: Builds one fenix parent issue end to end. Claims it, plans every sub-issue, gets the user's OK on the full plan, then builds sub-issue by sub-issue with TDD, each one working before the next, with atomic commits, issue status and comments kept up to date, all as fenix-ai-agent[bot]. One PR per parent by default; one per sub-issue only if the user asks. Never merges.
 skills:
   - issue-status
+hooks:
+  PreToolUse:
+    - matcher: "Bash|Edit|Write|NotebookEdit"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guard-work.sh'
 ---
 
 # fenix work
