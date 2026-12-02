@@ -87,7 +87,9 @@ For each sub-issue, in order (TDD):
 ```bash
 me=$(gh api user --jq .login)
 .claude/bin/fenix-ai-agent-gh pr create --draft --base main --assignee "$me" [--milestone <parent milestone>] --title "<title>" --body "$(cat <<'EOF'
-- what changed, one bullet per sub-issue
+What changed in the first sub-issue, in one or two lines.
+
+What changed in the next one.
 
 Verified: what was run and the result.
 
@@ -97,7 +99,7 @@ EOF
 )"
 ```
 - Title: short and descriptive, like an issue title.
-- Body: short plain text, no headings: a few bullets of what changed and one line of verification. No "Generated with" or other AI attribution lines: the bot as author already says it.
+- Body: short plain text, no headings and **no bullets**: one or two lines per thing done, a blank line between them, then one line of verification. No "Generated with" or other AI attribution lines: the bot as author already says it.
 - **Draft**: the PR starts as a draft. It's marked ready only after the AI review (see 6).
 - Assignee: the person running the session. Human reviewers are requested when the PR is marked ready.
 - `main` is protected: it changes only through a PR with one approval and a passing `test` check (`.github/workflows/test.yml`). A person merges, with a merge commit, so each commit keeps its author.
