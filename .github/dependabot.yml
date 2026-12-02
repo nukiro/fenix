@@ -23,6 +23,16 @@ updates:
     commit-message:
       prefix: chore
 
+  # The local database image in compose.yaml is pinned by digest too.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore
+
   # GitHub Actions are pinned by SHA; Dependabot keeps them current.
   - package-ecosystem: github-actions
     directory: /

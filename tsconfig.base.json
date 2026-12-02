@@ -9,6 +9,8 @@
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
     "noImplicitOverride": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     "noFallthroughCasesInSwitch": true,
     "isolatedModules": true,
     "resolveJsonModule": true,

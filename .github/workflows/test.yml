@@ -38,5 +38,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # Adapter integration tests run against the same local database as development.
+      - name: Start database
+        run: docker compose up -d --wait
+
       - name: Test
         run: pnpm test

@@ -13,6 +13,9 @@ export default defineConfig({
         "**/*.test.{ts,tsx}",
         // Next.js routing files are framework UI with no logic of their own.
         "apps/web/src/app/**/{layout,page}.tsx",
+        // Declarative schema: its lazy references are only read by drizzle-kit to generate
+        // migrations; integration tests cover its behavior through those migrations.
+        "packages/core/src/adapters/db/schema.ts",
       ],
       thresholds: {
         lines: 80,

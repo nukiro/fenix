@@ -1,7 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "composite": true
+    "composite": true,
+    // Adapters and scripts run on Node; Biome keeps Node out of domain, ports and use cases.
+    "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "scripts", "drizzle.config.ts"]
 }
