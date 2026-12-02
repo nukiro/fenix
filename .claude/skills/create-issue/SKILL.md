@@ -14,7 +14,7 @@ Parent issues and sub-issues are created as the `fenix-ai-agent[bot]` GitHub App
 | Level | What | Issue type | Body |
 |---|---|---|---|
 | Parent issue | Something the user wants built, agreed with the planner | `Feature` / `Task` / `Bug` | Context, Goal, Folders |
-| Sub-issue | One step of a parent. A parent has at least one. | none | Description, Size, Folders |
+| Sub-issue | One step of a parent. A parent has at least one. | none (Size field) | Description, Folders |
 
 ### Docs sub-issue (always first)
 Every parent's **first** sub-issue is its documentation step, so docs stay ordered and easy to find at review.
@@ -32,7 +32,7 @@ Use GitHub's native issue type (`--type`). No labels.
 | `Bug` | Something that doesn't work as expected. |
 
 ### Size (sub-issues only)
-Written in the body (`## Size`). Size measures complexity, not time.
+Set in GitHub's native **Size** issue field, never in the body. Size measures complexity, not time.
 | Size | Complexity |
 |---|---|
 | XS | Trivial, obvious change. |
@@ -63,9 +63,6 @@ Sub-issue body:
 ## Description
 2–4 lines: what this step delivers. Enough for an agent to plan it.
 
-## Size
-M
-
 ## Folders
 `packages/core`
 ```
@@ -92,6 +89,12 @@ M
    ```bash
    .claude/bin/fenix-ai-agent-gh issue create --parent <parent> --title "<title>" --assignee "$(gh api user --jq .login)" [--milestone v0.1.0] --body "..."
    .claude/bin/fenix-ai-agent-gh issue edit <this> --add-blocked-by <previous-sub-issue>   # all but the first
+   ```
+   Then set its Size field (look IDs up by name; never hardcode them):
+   ```bash
+   gh api graphql -f query='{repository(owner:"nukiro",name:"fenix"){issueFields(first:20){nodes{... on IssueFieldSingleSelect{id name options{id name}}}}}}'
+   .claude/bin/fenix-ai-agent-gh api graphql -f i=<issue node id> -f f=<Size field id> -f o=<option id> \
+     -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}}'
    ```
 4. Link parent dependencies if there are any: `.claude/bin/fenix-ai-agent-gh issue edit <parent> --add-blocked-by <other-parent>`.
 5. Set every issue created to `Backlog`.
