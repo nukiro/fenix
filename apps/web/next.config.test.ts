@@ -11,6 +11,10 @@ describe("next.config", () => {
     expect(nextConfig.outputFileTracingRoot).toBe(resolve(import.meta.dirname, "../.."));
   });
 
+  it("compiles the TypeScript sources of @fenix/core", () => {
+    expect(nextConfig.transpilePackages).toEqual(["@fenix/core"]);
+  });
+
   it("turns off the agent upgrade nudge and its advisory check", () => {
     expect(nextConfig.experimental?.agentUpgrade).toBe(false);
   });
