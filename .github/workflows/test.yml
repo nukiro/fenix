@@ -41,6 +41,10 @@ jobs:
         if: steps.project.outputs.exists == 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Lint
+        if: steps.project.outputs.exists == 'true'
+        run: pnpm lint
+
       - name: Test
         if: steps.project.outputs.exists == 'true'
         run: pnpm test
