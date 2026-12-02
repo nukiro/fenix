@@ -8,7 +8,17 @@ export type Survey = Entity & {
   readonly eventId: string;
   readonly email: string;
   readonly occurredAt: Date;
+  /** Hash of the token in the survey link; the token itself is never stored (HARDENING.md). */
+  readonly tokenHash: string;
+  readonly expiresAt: Date;
   readonly sentAt: Date | null;
   readonly openedAt: Date | null;
   readonly answeredAt: Date | null;
+};
+
+// Ask only about something the person just lived (FOUNDATIONS.md, principle 5).
+const LINK_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+
+export const Survey = {
+  expiresAt: (occurredAt: Date): Date => new Date(occurredAt.getTime() + LINK_LIFETIME_MS),
 };

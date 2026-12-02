@@ -42,7 +42,7 @@ describe("composeSurveyEmail", () => {
     const email = composeSurveyEmail({
       ...details,
       companyName: "A&B <Shop>",
-      eventName: "It's \"done\"",
+      eventName: 'It\'s "done"',
     });
 
     expect(email.html).toContain(
