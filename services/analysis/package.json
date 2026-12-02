@@ -1,8 +1,5 @@
 {
   "name": "@fenix/analysis",
   "private": true,
-  "type": "module",
-  "scripts": {
-    "typecheck": "tsc -p ."
-  }
+  "type": "module"
 }
