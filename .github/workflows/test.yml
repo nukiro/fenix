@@ -22,25 +22,21 @@ jobs:
       - name: Hook tests
         run: .claude/hooks/tests/run.sh
 
-      # Until the monorepo exists there is nothing to test; the job still reports so it can be required.
-      - name: Check for a Node project
-        id: project
-        run: |
-          if [ -f package.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "No package.json yet: skipping tests."; fi
-
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: steps.project.outputs.exists == 'true'
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.project.outputs.exists == 'true'
         with:
           node-version-file: package.json
           cache: pnpm
 
       - name: Install
-        if: steps.project.outputs.exists == 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
       - name: Test
-        if: steps.project.outputs.exists == 'true'
         run: pnpm test
