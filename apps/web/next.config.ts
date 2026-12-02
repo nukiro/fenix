@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 
 // Baseline browser protections; the why of each header lives in HARDENING.md.
@@ -13,6 +14,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A self-contained server for the container image (apps/web/Dockerfile).
+  output: "standalone",
+  // Trace from the monorepo root so workspace packages end up in the standalone output.
+  outputFileTracingRoot: resolve(import.meta.dirname, "../.."),
   poweredByHeader: false,
   experimental: {
     // No advisory checks against npm and no nudges for agents to run `next upgrade`:
