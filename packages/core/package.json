@@ -2,6 +2,10 @@
   "name": "@fenix/core",
   "private": true,
   "type": "module",
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=../../.env scripts/migrate.ts"
+  },
   "dependencies": {
     "drizzle-orm": "0.45.4",
     "postgres": "4.1.1"

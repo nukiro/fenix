@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.md", "!.claude"]
+    "includes": ["**", "!**/*.md", "!.claude", "!packages/core/drizzle"]
   },
   "formatter": {
     "enabled": true,
