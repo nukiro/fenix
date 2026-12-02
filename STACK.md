@@ -50,7 +50,6 @@ Run from the repo root.
 | Command | What |
 |---|---|
 | `pnpm install --frozen-lockfile` | Install exactly what the lockfile says. |
-| `cp .env.example .env` | Local config. |
 | `podman compose up -d` | Start the local database (`docker compose` works the same). |
 | `podman compose down -v` | Stop the local database and delete its data. |
 | `pnpm db:migrate` | Apply the migrations. |
