@@ -13,6 +13,16 @@ updates:
     commit-message:
       prefix: chore
 
+  # Container base images are pinned by digest; Dependabot keeps them current.
+  - package-ecosystem: docker
+    directory: /apps/web
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore
+
   # GitHub Actions are pinned by SHA; Dependabot keeps them current.
   - package-ecosystem: github-actions
     directory: /
