@@ -13,4 +13,6 @@ engineStrict: true
 
 # Dependency build scripts never run unless reviewed and allowed here.
 strictDepBuilds: true
-allowBuilds: {}
+allowBuilds:
+  # drizzle-kit ships esbuild; its install script only checks the binary from its platform package.
+  esbuild: false
