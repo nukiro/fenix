@@ -1,5 +1,5 @@
 {
-  "id": "e8e5176e-01ba-4975-8ef6-1c03a7565d86",
+  "id": "8ef690b1-001a-4006-9ca2-b189b5f6a249",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -13,7 +13,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "finding_id": {
           "name": "finding_id",
@@ -65,8 +65,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.answers": {
-      "name": "answers",
+    "public.response_answers": {
+      "name": "response_answers",
       "schema": "",
       "columns": {
         "response_id": {
@@ -90,9 +90,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "answers_response_id_responses_id_fk": {
-          "name": "answers_response_id_responses_id_fk",
-          "tableFrom": "answers",
+        "response_answers_response_id_responses_id_fk": {
+          "name": "response_answers_response_id_responses_id_fk",
+          "tableFrom": "response_answers",
           "tableTo": "responses",
           "columnsFrom": [
             "response_id"
@@ -103,10 +103,10 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "answers_question_id_questions_id_fk": {
-          "name": "answers_question_id_questions_id_fk",
-          "tableFrom": "answers",
-          "tableTo": "questions",
+        "response_answers_question_id_event_questions_id_fk": {
+          "name": "response_answers_question_id_event_questions_id_fk",
+          "tableFrom": "response_answers",
+          "tableTo": "event_questions",
           "columnsFrom": [
             "question_id"
           ],
@@ -116,10 +116,10 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "answers_option_id_options_id_fk": {
-          "name": "answers_option_id_options_id_fk",
-          "tableFrom": "answers",
-          "tableTo": "options",
+        "response_answers_option_id_event_question_options_id_fk": {
+          "name": "response_answers_option_id_event_question_options_id_fk",
+          "tableFrom": "response_answers",
+          "tableTo": "event_question_options",
           "columnsFrom": [
             "option_id"
           ],
@@ -131,8 +131,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "answers_response_id_question_id_pk": {
-          "name": "answers_response_id_question_id_pk",
+        "response_answers_response_id_question_id_pk": {
+          "name": "response_answers_response_id_question_id_pk",
           "columns": [
             "response_id",
             "question_id"
@@ -144,8 +144,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.api_keys": {
-      "name": "api_keys",
+    "public.company_api_keys": {
+      "name": "company_api_keys",
       "schema": "",
       "columns": {
         "id": {
@@ -153,7 +153,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "company_id": {
           "name": "company_id",
@@ -177,9 +177,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "api_keys_company_id_companies_id_fk": {
-          "name": "api_keys_company_id_companies_id_fk",
-          "tableFrom": "api_keys",
+        "company_api_keys_company_id_companies_id_fk": {
+          "name": "company_api_keys_company_id_companies_id_fk",
+          "tableFrom": "company_api_keys",
           "tableTo": "companies",
           "columnsFrom": [
             "company_id"
@@ -193,8 +193,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "api_keys_key_hash_unique": {
-          "name": "api_keys_key_hash_unique",
+        "company_api_keys_key_hash_unique": {
+          "name": "company_api_keys_key_hash_unique",
           "nullsNotDistinct": false,
           "columns": [
             "key_hash"
@@ -214,7 +214,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "action_id": {
           "name": "action_id",
@@ -222,8 +222,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "closed_at": {
-          "name": "closed_at",
+        "created_at": {
+          "name": "created_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -269,7 +269,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "name": {
           "name": "name",
@@ -302,7 +302,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "company_id": {
           "name": "company_id",
@@ -430,7 +430,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "event_id": {
           "name": "event_id",
@@ -486,8 +486,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.options": {
-      "name": "options",
+    "public.event_question_options": {
+      "name": "event_question_options",
       "schema": "",
       "columns": {
         "id": {
@@ -495,7 +495,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "question_id": {
           "name": "question_id",
@@ -518,10 +518,10 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "options_question_id_questions_id_fk": {
-          "name": "options_question_id_questions_id_fk",
-          "tableFrom": "options",
-          "tableTo": "questions",
+        "event_question_options_question_id_event_questions_id_fk": {
+          "name": "event_question_options_question_id_event_questions_id_fk",
+          "tableFrom": "event_question_options",
+          "tableTo": "event_questions",
           "columnsFrom": [
             "question_id"
           ],
@@ -534,8 +534,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "options_question_id_position_unique": {
-          "name": "options_question_id_position_unique",
+        "event_question_options_question_id_position_unique": {
+          "name": "event_question_options_question_id_position_unique",
           "nullsNotDistinct": false,
           "columns": [
             "question_id",
@@ -545,15 +545,15 @@
       },
       "policies": {},
       "checkConstraints": {
-        "options_position_positive": {
-          "name": "options_position_positive",
-          "value": "\"options\".\"position\" >= 1"
+        "event_question_options_position_positive": {
+          "name": "event_question_options_position_positive",
+          "value": "\"event_question_options\".\"position\" >= 1"
         }
       },
       "isRLSEnabled": false
     },
-    "public.questions": {
-      "name": "questions",
+    "public.event_questions": {
+      "name": "event_questions",
       "schema": "",
       "columns": {
         "id": {
@@ -561,7 +561,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "event_id": {
           "name": "event_id",
@@ -584,9 +584,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "questions_event_id_events_id_fk": {
-          "name": "questions_event_id_events_id_fk",
-          "tableFrom": "questions",
+        "event_questions_event_id_events_id_fk": {
+          "name": "event_questions_event_id_events_id_fk",
+          "tableFrom": "event_questions",
           "tableTo": "events",
           "columnsFrom": [
             "event_id"
@@ -600,8 +600,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "questions_event_id_position_unique": {
-          "name": "questions_event_id_position_unique",
+        "event_questions_event_id_position_unique": {
+          "name": "event_questions_event_id_position_unique",
           "nullsNotDistinct": false,
           "columns": [
             "event_id",
@@ -611,9 +611,9 @@
       },
       "policies": {},
       "checkConstraints": {
-        "questions_position_range": {
-          "name": "questions_position_range",
-          "value": "\"questions\".\"position\" between 1 and 3"
+        "event_questions_position_range": {
+          "name": "event_questions_position_range",
+          "value": "\"event_questions\".\"position\" between 1 and 3"
         }
       },
       "isRLSEnabled": false
@@ -627,13 +627,20 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "survey_id": {
           "name": "survey_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -675,7 +682,7 @@
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "default": "uuidv7()"
         },
         "event_id": {
           "name": "event_id",

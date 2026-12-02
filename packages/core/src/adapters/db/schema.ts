@@ -11,7 +11,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-const id = () => uuid("id").primaryKey().defaultRandom();
+// UUID v7 (PostgreSQL 18+) sorts by creation. IDs are never exposed outside fenix (CONVENTIONS.md).
+const id = () => uuid("id").primaryKey().default(sql`uuidv7()`);
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => instant("created_at").notNull().defaultNow();
 
@@ -22,7 +23,7 @@ export const companies = pgTable("companies", {
 });
 
 /** Only the SHA-256 hash of each key is stored (HARDENING.md). */
-export const apiKeys = pgTable("api_keys", {
+export const apiKeys = pgTable("company_api_keys", {
   id: id(),
   companyId: uuid("company_id")
     .notNull()
@@ -46,7 +47,7 @@ export const events = pgTable(
 );
 
 export const questions = pgTable(
-  "questions",
+  "event_questions",
   {
     id: id(),
     eventId: uuid("event_id")
@@ -58,12 +59,12 @@ export const questions = pgTable(
   (table) => [
     unique().on(table.eventId, table.position),
     // With the unique position, an event can never hold more than 3 questions.
-    check("questions_position_range", sql`${table.position} between 1 and 3`),
+    check("event_questions_position_range", sql`${table.position} between 1 and 3`),
   ],
 );
 
 export const options = pgTable(
-  "options",
+  "event_question_options",
   {
     id: id(),
     questionId: uuid("question_id")
@@ -74,7 +75,7 @@ export const options = pgTable(
   },
   (table) => [
     unique().on(table.questionId, table.position),
-    check("options_position_positive", sql`${table.position} >= 1`),
+    check("event_question_options_position_positive", sql`${table.position} >= 1`),
   ],
 );
 
@@ -99,10 +100,11 @@ export const responses = pgTable("responses", {
     .notNull()
     .unique()
     .references(() => surveys.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
 });
 
 export const answers = pgTable(
-  "answers",
+  "response_answers",
   {
     responseId: uuid("response_id")
       .notNull()
@@ -158,5 +160,6 @@ export const closures = pgTable("closures", {
     .notNull()
     .unique()
     .references(() => actions.id, { onDelete: "cascade" }),
-  closedAt: instant("closed_at").notNull().defaultNow(),
+  // When the loop was closed.
+  createdAt: createdAt(),
 });
