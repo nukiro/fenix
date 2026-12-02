@@ -19,7 +19,7 @@ How we write code. Tools and versions live in `STACK.md` and the repo config.
 | Composition root | Wires adapters into use cases. One per app entry point. | Everything |
 
 - Imports point inward. Domain and use cases never import adapters, frameworks (Next.js, Drizzle) or SDKs.
-- Domain, ports and use cases live in `packages/core`. Adapters live where they're used; shared ones (e.g. database) in `packages/core`.
+- Domain, ports and use cases live in `packages/core`. Adapters live where they're used; shared ones in `packages/core` (database: `packages/core/src/adapters/db`).
 
 ## Dependency injection
 - Constructor or factory parameters, typed with the port interface.
@@ -31,6 +31,7 @@ How we write code. Tools and versions live in `STACK.md` and the repo config.
 - `strict` everywhere. No `any` (use `unknown` and narrow). No non-null assertions (`!`).
 - `interface` for contracts (ports); `type` for data and unions.
 - `readonly` by default for domain data.
+- Relative imports end in `.ts`, so scripts run with Node's native TypeScript.
 - Named exports only. Default exports only where a framework requires them (e.g. Next.js pages).
 - Validate external input at the edge (HTTP, env, database rows from outside). Inside, trust the types.
 - Errors: expected outcomes (not found, invalid input) are explicit in the return type. Throw only for the unexpected.
@@ -49,7 +50,7 @@ How we write code. Tools and versions live in `STACK.md` and the repo config.
 ## Tests
 - TDD: test first, then the code that makes it pass.
 - Unit tests cover domain and use cases, with in-memory fakes of the ports. Prefer a fake over a mock.
-- Adapters get integration tests against real dependencies (local PostgreSQL).
+- Adapters get integration tests against real dependencies (local PostgreSQL). Each test file creates a throwaway database, migrates it and drops it at the end.
 - Tests sit next to the code: `send-survey.test.ts`.
 - Coverage threshold: 80% (lines, functions, branches, statements).
 

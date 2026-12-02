@@ -1,6 +1,6 @@
 # fenix — Hardening
 
-How the web app (`apps/web`) is protected and why. Any security change must respect it. Tools and versions live in `STACK.md`.
+How the web app (`apps/web`) and its database are protected and why. Any security change must respect it. Tools and versions live in `STACK.md`.
 
 fenix promises that nobody will know who answered (`MANIFESTO.md`). Each measure here protects that promise, and each one is cheap. They don't replace writing safe code: they limit the damage when something fails (a bug, an injected script, a compromised dependency).
 
@@ -32,6 +32,14 @@ Set in `next.config.ts` on every response.
 | Same install rules as the repo (frozen lockfile, `pnpm-workspace.yaml` settings) | The image installs exactly what the lockfile says, with build scripts blocked. | No different trust level inside the image. |
 | Only the standalone output in the final image | No source, dev dependencies or pnpm at runtime. | Less code to attack. |
 | Runs as the non-root `node` user, code owned by root | The app has no root rights and can't change its own code; only the Next.js cache is writable. | A compromised app can do less and can't persist changes to itself. |
+
+## Database
+| Measure | What it does | Why |
+|---|---|---|
+| API keys stored only as a SHA-256 hash | The key is shown once when it's created; the database never holds it in clear. | A leaked database or backup can't be used to send events as a company. Keys are long and random, so a fast hash is enough. |
+| Local PostgreSQL bound to `127.0.0.1` | Only the local machine reaches the database. | Local credentials are simple; nobody on the network can use them. |
+| Image pinned by digest, updated by Dependabot with the 3-day cooldown | The database image is exactly the one reviewed. | Same supply chain rules as the web image. |
+| Deleting a survey cascades to its response, answers and finding links | One delete removes everything the person shared. | "Your data is yours": deleting can't leave answers behind. |
 
 ## Not covered here
 - **Content Security Policy (CSP):** the strongest defense against XSS, but it must fit the real app code (scripts, styles, Next.js nonces).
