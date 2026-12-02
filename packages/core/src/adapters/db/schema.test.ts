@@ -58,7 +58,7 @@ const insertEvent = async () => {
   return { company, event, question, yes, late };
 };
 
-const surveyOf = (eventId: string, tokenHash = randomUUID()) => ({
+const surveyOf = (eventId: string, tokenHash: string = randomUUID()) => ({
   eventId,
   email: "person@example.com",
   occurredAt: new Date("2026-12-01T10:00:00Z"),

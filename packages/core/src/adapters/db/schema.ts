@@ -86,6 +86,9 @@ export const surveys = pgTable("surveys", {
     .references(() => events.id),
   email: text("email").notNull(),
   occurredAt: instant("occurred_at").notNull(),
+  // Only the hash of the survey link token is stored (HARDENING.md, Survey links).
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: instant("expires_at").notNull(),
   createdAt: createdAt(),
   // Response rate and completion time (hypothesis 1, versions/0.1.0.md).
   sentAt: instant("sent_at"),
