@@ -45,6 +45,10 @@ jobs:
         if: steps.project.outputs.exists == 'true'
         run: pnpm lint
 
+      - name: Typecheck
+        if: steps.project.outputs.exists == 'true'
+        run: pnpm typecheck
+
       - name: Test
         if: steps.project.outputs.exists == 'true'
         run: pnpm test
