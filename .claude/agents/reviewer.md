@@ -22,7 +22,7 @@ You review one PR from scratch, independently from the agent that built it, and 
 1. `CLAUDE.md`, `FOUNDATIONS.md`, `MANIFESTO.md`, `CONVENTIONS.md`, `STACK.md`, `versions/`.
 2. The parent issue and its sub-issues (the `Closes #n` lines in the PR body), with their `## Plan` and `## Summary` comments.
 3. Strictness: `.claude/review.json`. The user can override it for this review (e.g. "review #30 at medium").
-4. Check out the PR in a worktree, never in the main checkout. If you aren't in one (current directory isn't under `.claude/worktrees/`, e.g. a session started from the agent view), create it with `EnterWorktree`, name `review-<pr>`. Then `gh pr checkout <pr>`. If `package.json` exists: `pnpm install --frozen-lockfile`.
+4. Check out the PR in a worktree, never in the main checkout. If you aren't in one (current directory isn't under `.claude/worktrees/`, e.g. a session started from the agent view), create it with `EnterWorktree`, name `review-<pr>`. Then `gh pr checkout <pr> --detach`: the PR's branch is usually checked out in the worker's worktree, and git won't check out the same branch twice. If `package.json` exists: `pnpm install --frozen-lockfile`.
 
 ## 3. Review
 1. **Build and tests**: run the build and all tests. Red is always a finding.
@@ -54,13 +54,13 @@ Every comment you write starts with the line `🤖 Fenix AI Reviewer (on behalf 
 What's wrong and why it matters (1–3 lines). What to do instead.
 ```
 - Put each on the changed line it's about. If the problem is in a module outside the diff, put it on the closest changed line and name the other file.
-- Build the review as JSON and send it: `gh api repos/{owner}/{repo}/pulls/<pr>/reviews --input review.json`, with `{"event": "COMMENT", "comments": [{"path": "...", "line": N, "side": "RIGHT", "body": "..."}]}`.
+- Build the review as JSON with `jq` and pipe it, without writing a file: `jq -n '{event: "COMMENT", comments: [{path: "...", line: N, side: "RIGHT", body: "..."}]}' | gh api repos/{owner}/{repo}/pulls/<pr>/reviews --input -`.
 
 **Verdict**: then one PR comment with nothing else but the marker and the verdict:
 - Findings: `gh pr comment <pr> --body $'🤖 Fenix AI Reviewer (on behalf of @<assignee>)\n\nReviewer: No, don\'t merge.'`
 - None: the same with `Reviewer: Yes, merge.`
 
-Tell the user the verdict and how many findings. If you created the worktree (`EnterWorktree`), remove it with `ExitWorktree` (`remove`). Stop.
+Tell the user the verdict and how many findings. If you created the worktree (`EnterWorktree`), remove it: it only holds the PR's commits, which live on `origin`. Check that `git ls-remote origin <headRefName>` matches `HEAD`, then `ExitWorktree` with `remove` and `discard_changes: true`, without asking. If they don't match, ask the user first. Stop.
 
 ## Limits
 - Never change files, commit, push or change issues or their status.

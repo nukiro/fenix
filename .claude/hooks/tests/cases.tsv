@@ -110,6 +110,10 @@ allow	guard-reviewer	Bash	reviewer	gh pr diff 30
 allow	guard-reviewer	Bash	reviewer	git log --oneline origin/main..HEAD
 allow	guard-reviewer	Bash	reviewer	pnpm install --frozen-lockfile && pnpm test
 allow	guard-reviewer	Bash	reviewer	gh api repos/nukiro/fenix/pulls/30/reviews --input /tmp/review.json
+allow	guard-reviewer	Bash	reviewer	jq -n '{event: "COMMENT", comments: [{path: "a.ts", line: 3, side: "RIGHT", body: "x"}]}' | gh api repos/nukiro/fenix/pulls/34/reviews --input -
+allow	guard-bash	Bash	reviewer	jq -n '{event: "COMMENT", comments: [{path: "a.ts", line: 3, side: "RIGHT", body: "x"}]}' | gh api repos/nukiro/fenix/pulls/34/reviews --input -
+allow	guard-reviewer	Bash	reviewer	gh pr checkout 34 --detach	/home/u/fenix/.claude/worktrees/review-34
+allow	guard-reviewer	Bash	reviewer	git ls-remote origin 11-monorepo-base	/home/u/fenix/.claude/worktrees/review-34
 allow	guard-reviewer	Bash	reviewer	jq -n '{event: "COMMENT", comments: []}' > /tmp/review.json
 allow	guard-reviewer	Bash	reviewer	gh pr view 30 --json reviews --jq '.reviews[] | select(.state=="APPROVED") | .author.login'
 deny	guard-reviewer	Edit	reviewer	/home/u/fenix/.claude/worktrees/review-30/packages/core/src/event.ts
