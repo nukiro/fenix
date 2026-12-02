@@ -11,6 +11,5 @@
     "plugins": [{ "name": "next" }]
   },
   "include": ["next-env.d.ts", "next.config.ts", "*.test.ts", "src", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"],
-  "references": [{ "path": "../../packages/core" }]
+  "exclude": ["node_modules"]
 }
