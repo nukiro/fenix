@@ -1,7 +1,16 @@
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import nextConfig from "./next.config";
 
 describe("next.config", () => {
+  it("builds a standalone server for the container", () => {
+    expect(nextConfig.output).toBe("standalone");
+  });
+
+  it("traces the standalone output from the monorepo root", () => {
+    expect(nextConfig.outputFileTracingRoot).toBe(resolve(import.meta.dirname, "../.."));
+  });
+
   it("turns off the agent upgrade nudge and its advisory check", () => {
     expect(nextConfig.experimental?.agentUpgrade).toBe(false);
   });
