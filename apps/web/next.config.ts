@@ -1,10 +1,26 @@
 import type { NextConfig } from "next";
 
+// Baseline browser protections; the why of each header lives in HARDENING.md.
+const securityHeaders = [
+  // Survey links carry tokens: the URL must never reach another site.
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+  },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     // No advisory checks against npm and no nudges for agents to run `next upgrade`:
     // upgrades come only through Dependabot and the minimum release age (HARDENING.md).
     agentUpgrade: false,
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 
