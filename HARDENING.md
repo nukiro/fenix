@@ -30,8 +30,8 @@ Set in `next.config.ts` on every response.
 |---|---|---|
 | Base image pinned by digest, updated by Dependabot with the 3-day cooldown | The image is exactly the one reviewed; a retagged image can't slip in. | Same supply chain rules as npm dependencies. |
 | Same install rules as the repo (frozen lockfile, `pnpm-workspace.yaml` settings) | The image installs exactly what the lockfile says, with build scripts blocked. | No different trust level inside the image. |
-| Only the standalone output in the final image | No source, dev dependencies or package manager at runtime. | Less code to attack. |
-| Runs as the non-root `node` user | The app has no root rights in the container. | A compromised app can do less. |
+| Only the standalone output in the final image | No source, dev dependencies or pnpm at runtime. | Less code to attack. |
+| Runs as the non-root `node` user, code owned by root | The app has no root rights and can't change its own code; only the Next.js cache is writable. | A compromised app can do less and can't persist changes to itself. |
 
 ## Not covered here
 - **Content Security Policy (CSP):** the strongest defense against XSS, but it must fit the real app code (scripts, styles, Next.js nonces).
