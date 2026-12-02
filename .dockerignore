@@ -1,0 +1,14 @@
+# Build context for container images: only source, never local state or secrets.
+**/node_modules
+**/.next
+**/coverage
+**/*.tsbuildinfo
+**/next-env.d.ts
+**/*.log
+.git
+.github
+.claude
+.pnpm-store
+**/.env
+**/.env.*
+**/*.pem
