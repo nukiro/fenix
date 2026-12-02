@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUIDv7 } from "node:crypto";
 import { asc, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hashApiKey } from "./api-key.ts";
@@ -10,7 +10,7 @@ import { createTestDatabase, type TestDatabase } from "./test-database.ts";
 const createdAt = new Date("2026-12-01T10:00:00Z");
 const dependencies = {
   generateApiKey: () => "fenix_test-key",
-  generateId: randomUUID,
+  generateId: randomUUIDv7,
   now: () => createdAt,
 };
 
@@ -36,6 +36,21 @@ describe("seed", () => {
       .from(companies)
       .innerJoin(apiKeys, eq(apiKeys.companyId, companies.id));
     expect(rows).toEqual([{ company: "Example Co", keyHash: hashApiKey("fenix_test-key") }]);
+  });
+
+  it("creates the company, API key and event at the injected time", async () => {
+    await seed(db, dependencies);
+
+    const [row] = await db
+      .select({
+        company: companies.createdAt,
+        apiKey: apiKeys.createdAt,
+        event: events.createdAt,
+      })
+      .from(companies)
+      .innerJoin(apiKeys, eq(apiKeys.companyId, companies.id))
+      .innerJoin(events, eq(events.companyId, companies.id));
+    expect(row).toEqual({ company: createdAt, apiKey: createdAt, event: createdAt });
   });
 
   it("loads the example event with its questions and options in order", async () => {
