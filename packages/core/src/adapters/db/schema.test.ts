@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "./database.ts";
 import {
@@ -17,6 +17,7 @@ import {
 } from "./schema.ts";
 import { createTestDatabase, type TestDatabase } from "./test-database.ts";
 
+const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const CHECK_VIOLATION = "23514";
 const UNIQUE_VIOLATION = "23505";
 
@@ -78,6 +79,47 @@ const insertAnsweredSurvey = async () => {
 };
 
 describe("database schema", () => {
+  it("names tables after their owner when they live and die with it", async () => {
+    const rows = await db.execute<{ table_name: string }>(
+      sql`select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by table_name`,
+    );
+
+    expect(rows.map((row) => row.table_name)).toEqual([
+      "actions",
+      "closures",
+      "companies",
+      "company_api_keys",
+      "event_question_options",
+      "event_questions",
+      "events",
+      "finding_responses",
+      "findings",
+      "response_answers",
+      "responses",
+      "surveys",
+    ]);
+  });
+
+  it("gives entities a time-ordered UUID v7 and a creation time", async () => {
+    const { company, event, response } = await insertAnsweredSurvey();
+    const [finding] = await db
+      .insert(findings)
+      .values({ eventId: event.id, summary: "Late deliveries", evidence: "1 of 1 said late" })
+      .returning();
+    if (!finding) throw new Error("finding not inserted");
+    const [action] = await db
+      .insert(actions)
+      .values({ findingId: finding.id, text: "New courier" })
+      .returning();
+    if (!action) throw new Error("action not inserted");
+    const [closure] = await db.insert(closures).values({ actionId: action.id }).returning();
+
+    for (const entity of [company, event, response, finding, action, closure]) {
+      expect(entity?.id).toMatch(UUID_V7);
+      expect(entity?.createdAt).toBeInstanceOf(Date);
+    }
+  });
+
   it("stores a company's API key as a hash", async () => {
     const { company } = await insertEvent();
 
