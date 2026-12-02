@@ -6,6 +6,7 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 - `FOUNDATIONS.md`: what fenix is, principles, flow, glossary. Source of truth.
 - `MANIFESTO.md`: contract between fenix, companies and people. Every feature must respect it.
 - `CONVENTIONS.md`: how we write code. Every change must follow it.
+- `HARDENING.md`: how the app is protected and why. Any security change must respect it.
 
 ## Writing rules
 1. Be concise. Bullets and tables over prose.

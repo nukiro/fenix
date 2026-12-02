@@ -24,7 +24,10 @@ Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`). 
 | Runtime | Node 26 (`engines`, `.nvmrc`) | Current LTS; same version locally and in CI. |
 | Package manager | pnpm workspaces, pinned via `packageManager` | Fast, strict, native monorepo support. |
 | Supply chain | Exact versions, 72h minimum release age, dependency build scripts blocked except an allowlist, no exotic subdependencies, no trust downgrades, npm registry only, frozen lockfile | A compromised release rarely survives 72h; nothing runs on install unless allowed. |
-| Updates | Dependabot weekly, 3-day cooldown, minor/patch grouped | Matches the minimum release age. |
+| Updates | Dependabot weekly for npm, GitHub Actions and the container base image, 3-day cooldown, minor/patch grouped | Matches the minimum release age. |
+| Telemetry and upgrades | Next.js telemetry off (`NEXT_TELEMETRY_DISABLED=1`), agent upgrade nudge off (`experimental.agentUpgrade: false`) | No outbound calls; upgrades only through Dependabot. See `HARDENING.md`. |
+| Security headers | No `X-Powered-By`; `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy` on every response | Baseline browser protections. See `HARDENING.md`. |
+| Container | `apps/web/Dockerfile`: standalone Next.js output, Node 26 slim pinned by digest, non-root; Docker or Podman | Runs the app the same way anywhere. See `HARDENING.md`. |
 | Types | TypeScript, shared `tsconfig.base.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `noImplicitOverride` | Catches bugs at compile time. |
 | Lint + format | Biome, recommended rules | One fast tool for both. |
 | Layer boundaries | Biome `noRestrictedImports`: `domain`, `ports` and `use-cases` in `packages/core` only use relative imports, never into `adapters` | Enforces ports and adapters (`CONVENTIONS.md`). |
@@ -42,5 +45,7 @@ Run from the repo root.
 | `pnpm lint` | Lint and format check; fails on errors. |
 | `pnpm format` | Apply format and safe lint fixes. |
 | `pnpm typecheck` | Type-check every workspace. |
+| `podman build -f apps/web/Dockerfile -t fenix-web .` | Build the web image (`docker` works the same). |
+| `podman run --rm -p 3000:3000 fenix-web` | Run the web image on http://localhost:3000. |
 
 CI (`.github/workflows/test.yml`) runs install, lint, typecheck and test on every PR to `main`.

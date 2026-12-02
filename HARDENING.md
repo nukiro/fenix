@@ -1,0 +1,38 @@
+# fenix — Hardening
+
+How the web app (`apps/web`) is protected and why. Any security change must respect it. Tools and versions live in `STACK.md`.
+
+fenix promises that nobody will know who answered (`MANIFESTO.md`). Each measure here protects that promise, and each one is cheap. They don't replace writing safe code: they limit the damage when something fails (a bug, an injected script, a compromised dependency).
+
+## Outbound calls
+The app makes no call home. Updates come only through Dependabot.
+
+| Measure | What it does | Why |
+|---|---|---|
+| `NEXT_TELEMETRY_DISABLED=1` in every `next` script and in the image | Next.js sends no usage telemetry. | Nothing leaves our machines unless we decide it. |
+| `experimental.agentUpgrade: false` in `next.config.ts` | `next dev` and `next build` don't query npm for advisories and don't stop coding agents to suggest `next upgrade`. | Upgrades go only through Dependabot and the 72h minimum release age (`STACK.md`), never through an agent following a prompt. |
+
+## Security headers
+Set in `next.config.ts` on every response.
+
+| Header | What it does | Threat it stops | Why in fenix |
+|---|---|---|---|
+| No `X-Powered-By` (`poweredByHeader: false`) | Doesn't announce the framework. | An attacker targeting known Next.js vulnerabilities directly. | It gives nothing to the person and something to an attacker. |
+| `Referrer-Policy: no-referrer` | The browser never sends the page URL to other sites (links, external resources). | Leaking sensitive data in the URL. | Survey links carry a token. If it leaks, someone else could open the person's survey or tie it to them: it breaks "nobody will know it was you". |
+| `X-Content-Type-Options: nosniff` | The browser trusts the declared `Content-Type` and never guesses it. | A file served as text or image being run as a script (XSS). | Closes a classic XSS path at no cost. |
+| `X-Frame-Options: DENY` | No site can embed fenix in an `<iframe>`. | Clickjacking: a hidden fenix page under a fake one tricks the person into clicking (an answer, deleting their data). | Answers and actions must be the person's own choice. The company dashboard can't be embedded either. |
+| `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()` | Blocks browser APIs fenix doesn't use. | An injected script asking for camera, microphone or location; interest-based ad tracking. | "We keep only what you share": what can't be asked for can't be taken. |
+
+## Container
+`apps/web/Dockerfile`.
+
+| Measure | What it does | Why |
+|---|---|---|
+| Base image pinned by digest, updated by Dependabot with the 3-day cooldown | The image is exactly the one reviewed; a retagged image can't slip in. | Same supply chain rules as npm dependencies. |
+| Same install rules as the repo (frozen lockfile, `pnpm-workspace.yaml` settings) | The image installs exactly what the lockfile says, with build scripts blocked. | No different trust level inside the image. |
+| Only the standalone output in the final image | No source, dev dependencies or package manager at runtime. | Less code to attack. |
+| Runs as the non-root `node` user | The app has no root rights in the container. | A compromised app can do less. |
+
+## Not covered here
+- **Content Security Policy (CSP):** the strongest defense against XSS, but it must fit the real app code (scripts, styles, Next.js nonces).
+- **HSTS (`Strict-Transport-Security`):** only applies over HTTPS and depends on where TLS ends in deployment; hard to undo once browsers cache it.
