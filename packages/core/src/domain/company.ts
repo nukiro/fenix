@@ -1,4 +1,5 @@
-export type Company = {
-  readonly id: string;
+import type { Entity } from "./entity.ts";
+
+export type Company = Entity & {
   readonly name: string;
 };

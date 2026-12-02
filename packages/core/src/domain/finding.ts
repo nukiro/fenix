@@ -1,6 +1,7 @@
+import type { Entity } from "./entity.ts";
+
 /** A problem detected across responses, backed by evidence. */
-export type Finding = {
-  readonly id: string;
+export type Finding = Entity & {
   readonly eventId: string;
   readonly summary: string;
   readonly evidence: string;

@@ -7,7 +7,7 @@ import { seed } from "../src/adapters/db/seed.ts";
 
 const { db, close } = createDatabase(readDatabaseUrl(process.env));
 try {
-  const result = await seed(db, { generateApiKey, generateId: randomUUID });
+  const result = await seed(db, { generateApiKey, generateId: randomUUID, now: () => new Date() });
   if (result.status === "seeded") {
     console.log("Seeded Example Co and its order-delivered event.");
     console.log(`API key (shown only once): ${result.apiKey}`);

@@ -7,7 +7,12 @@ import { apiKeys, companies, events, options, questions } from "./schema.ts";
 import { seed } from "./seed.ts";
 import { createTestDatabase, type TestDatabase } from "./test-database.ts";
 
-const dependencies = { generateApiKey: () => "fenix_test-key", generateId: randomUUID };
+const createdAt = new Date("2026-12-01T10:00:00Z");
+const dependencies = {
+  generateApiKey: () => "fenix_test-key",
+  generateId: randomUUID,
+  now: () => createdAt,
+};
 
 let testDatabase: TestDatabase;
 let db: Database;

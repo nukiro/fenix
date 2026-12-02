@@ -1,9 +1,10 @@
+import type { Entity } from "./entity.ts";
+
 /**
  * One person's survey about one event they lived.
  * Sent, opened and answered times measure response rate and completion time.
  */
-export type Survey = {
-  readonly id: string;
+export type Survey = Entity & {
   readonly eventId: string;
   readonly email: string;
   readonly occurredAt: Date;
