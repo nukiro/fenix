@@ -69,9 +69,11 @@ const insertAnsweredSurvey = async () => {
   if (!survey) throw new Error("survey not inserted");
   const [response] = await db.insert(responses).values({ surveyId: survey.id }).returning();
   if (!response) throw new Error("response not inserted");
-  await db
-    .insert(answers)
-    .values({ responseId: response.id, questionId: fixture.question.id, optionId: fixture.late.id });
+  await db.insert(answers).values({
+    responseId: response.id,
+    questionId: fixture.question.id,
+    optionId: fixture.late.id,
+  });
   return { ...fixture, survey, response };
 };
 
@@ -138,7 +140,11 @@ describe("database schema", () => {
     await db.insert(closures).values({ actionId: action.id });
 
     const rows = await db
-      .select({ useful: findings.useful, responseId: findingResponses.responseId, action: actions.text })
+      .select({
+        useful: findings.useful,
+        responseId: findingResponses.responseId,
+        action: actions.text,
+      })
       .from(findings)
       .innerJoin(findingResponses, eq(findingResponses.findingId, findings.id))
       .innerJoin(actions, eq(actions.findingId, findings.id))
