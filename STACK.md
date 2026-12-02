@@ -25,7 +25,7 @@ Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`). 
 | Package manager | pnpm workspaces, pinned via `packageManager` | Fast, strict, native monorepo support. |
 | Supply chain | Exact versions, 72h minimum release age, dependency build scripts blocked except an allowlist, no exotic subdependencies, no trust downgrades, npm registry only, frozen lockfile | A compromised release rarely survives 72h; nothing runs on install unless allowed. |
 | Updates | Dependabot weekly, 3-day cooldown, minor/patch grouped | Matches the minimum release age. |
-| Types | TypeScript, shared `tsconfig.base.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `noImplicitOverride` | Catches bugs at compile time. |
+| Types | TypeScript, shared `tsconfig.base.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `noImplicitOverride`. Root `tsconfig.json` with project references (`composite` per workspace), checked with `tsc -b` | Catches bugs at compile time. One type graph for IDE and CI. |
 | Lint + format | Biome, recommended rules | One fast tool for both. |
 | Layer boundaries | Biome `noRestrictedImports`: `domain`, `ports` and `use-cases` in `packages/core` only use relative imports, never into `adapters` | Enforces ports and adapters (`CONVENTIONS.md`). |
 | Tests | Vitest with v8 coverage, one shared config for all workspaces | Fast, TypeScript native. |
