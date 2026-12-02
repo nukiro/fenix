@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEvent, type Question } from "./event.ts";
+import { Event, type Question } from "./event.ts";
 
 const question = (id: string, optionCount = 2): Question => ({
   id,
@@ -10,27 +10,25 @@ const question = (id: string, optionCount = 2): Question => ({
   })),
 });
 
-const eventInput = (questions: readonly Question[]) => ({
+const event = (questions: readonly Question[]): Event => ({
   id: "event-1",
+  createdAt: new Date("2026-12-01T10:00:00Z"),
   companyId: "company-1",
   key: "order-delivered",
   name: "Order delivered",
   questions,
 });
 
-describe("createEvent", () => {
-  it.each([1, 2, 3])("creates an event with %i question(s)", (count) => {
-    const questions = Array.from({ length: count }, (_, index) => question(`q${index + 1}`));
+const questionsOf = (count: number) =>
+  Array.from({ length: count }, (_, index) => question(`q${index + 1}`));
 
-    const result = createEvent(eventInput(questions));
-
-    expect(result).toEqual({ ok: true, event: eventInput(questions) });
+describe("Event.validate", () => {
+  it.each([1, 2, 3])("accepts an event with %i question(s)", (count) => {
+    expect(Event.validate(event(questionsOf(count)))).toEqual({ ok: true });
   });
 
   it.each([0, 4])("rejects an event with %i questions", (count) => {
-    const questions = Array.from({ length: count }, (_, index) => question(`q${index + 1}`));
-
-    expect(createEvent(eventInput(questions))).toEqual({
+    expect(Event.validate(event(questionsOf(count)))).toEqual({
       ok: false,
       error: "invalid-question-count",
     });
@@ -39,6 +37,6 @@ describe("createEvent", () => {
   it("rejects a question with fewer than 2 options", () => {
     const questions = [question("q1"), question("q2", 1)];
 
-    expect(createEvent(eventInput(questions))).toEqual({ ok: false, error: "too-few-options" });
+    expect(Event.validate(event(questions))).toEqual({ ok: false, error: "too-few-options" });
   });
 });
