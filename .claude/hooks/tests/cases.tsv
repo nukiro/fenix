@@ -130,3 +130,8 @@ allow	guard-worker	Bash	worker	.claude/bin/fenix-ai-agent-gh issue close 16 --re
 allow	guard-worker	Bash	worker	git fetch origin && git switch -c 11-monorepo-base origin/main	/home/u/fenix/.claude/worktrees/11-base
 deny	guard-worker	Bash	worker	git fetch origin && git switch -c 11-monorepo-base origin/main	/home/u/fenix
 deny	guard-worker	Bash	worker	git checkout -b 11-monorepo-base	/home/u/fenix
+# --- planner: the Size issue field (read with gh, set with the bot)
+allow	guard-bash	Bash	planner	gh api graphql -f query='{repository(owner:"nukiro",name:"fenix"){issueFields(first:20){nodes{... on IssueFieldSingleSelect{id name options{id name}}}}}}'
+allow	guard-bash	Bash	planner	.claude/bin/fenix-ai-agent-gh api graphql -f i=I -f f=F -f o=O -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}}'
+allow	guard-planner	Bash	planner	.claude/bin/fenix-ai-agent-gh api graphql -f i=I -f f=F -f o=O -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}}'
+deny	guard-bash	Bash	planner	gh api graphql -f i=I -f f=F -f o=O -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}}'
