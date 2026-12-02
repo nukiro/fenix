@@ -1,7 +1,19 @@
 version: 2
 updates:
+  # The root covers every pnpm workspace. The cooldown matches minimumReleaseAge in pnpm-workspace.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+
   # GitHub Actions are pinned by SHA; Dependabot keeps them current.
-  # npm is added when the pnpm workspace exists (see the package management setup).
   - package-ecosystem: github-actions
     directory: /
     schedule:
