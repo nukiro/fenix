@@ -28,7 +28,7 @@ Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`). 
 | Telemetry and upgrades | Next.js telemetry off (`NEXT_TELEMETRY_DISABLED=1`), agent upgrade nudge off (`experimental.agentUpgrade: false`) | No outbound calls; upgrades only through Dependabot. See `HARDENING.md`. |
 | Security headers | No `X-Powered-By`; `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy` on every response | Baseline browser protections. See `HARDENING.md`. |
 | Container | `apps/web/Dockerfile`: standalone Next.js output, Node 26 slim pinned by digest, non-root; Docker or Podman | Runs the app the same way anywhere. See `HARDENING.md`. |
-| Types | TypeScript, shared `tsconfig.base.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `noImplicitOverride` | Catches bugs at compile time. |
+| Types | TypeScript, shared `tsconfig.base.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `noImplicitOverride`. Root `tsconfig.json` with project references (`composite` per workspace), checked with `tsc -b` | Catches bugs at compile time. One type graph for IDE and CI. |
 | Lint + format | Biome, recommended rules | One fast tool for both. |
 | Layer boundaries | Biome `noRestrictedImports`: `domain`, `ports` and `use-cases` in `packages/core` only use relative imports, never into `adapters` | Enforces ports and adapters (`CONVENTIONS.md`). |
 | Tests | Vitest with v8 coverage, one shared config for all workspaces | Fast, TypeScript native. |

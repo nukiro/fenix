@@ -10,7 +10,7 @@
   "scripts": {
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "typecheck": "pnpm --recursive typecheck",
+    "typecheck": "tsc -b",
     "lint": "biome check",
     "format": "biome check --write"
   },
