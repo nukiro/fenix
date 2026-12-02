@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - apps/*
+  - services/*
+
+# Supply chain hardening. See STACK.md (Tooling).
+saveExact: true
+# 72h: a compromised release is usually caught and pulled before it can be installed.
+minimumReleaseAge: 4320
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+engineStrict: true
+
+# Dependency build scripts never run unless reviewed and allowed here.
+strictDepBuilds: true
+allowBuilds: {}
