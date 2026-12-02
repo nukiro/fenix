@@ -1,0 +1,24 @@
+# Local PostgreSQL for development and tests (see STACK.md, Database):
+#   podman compose up -d   (docker compose works the same)
+# The image is pinned by digest; Dependabot keeps it current (HARDENING.md).
+
+services:
+  postgres:
+    image: docker.io/library/postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    environment:
+      POSTGRES_USER: fenix
+      POSTGRES_PASSWORD: fenix
+      POSTGRES_DB: fenix
+    ports:
+      # Local machine only: these credentials are for development.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "fenix", "-d", "fenix"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres-data:
