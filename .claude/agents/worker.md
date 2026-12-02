@@ -153,8 +153,11 @@ Leave GitHub and the repo exactly as if every automation had run. Check each one
 3. **Status**: every sub-issue and the parent in **Done**. Set any that isn't.
 4. **Remote branches**: no branch of this parent left on `origin` (GitHub deletes them on merge; check with `git ls-remote --heads origin <branch>`). Delete any left: `git push origin --delete <branch>`. Never touch `main` or branches that aren't yours.
 5. **Local**: `git fetch --prune origin`, `git switch --detach origin/main`, delete the local branches (`git branch -D <branch>`).
-6. **Worktree**: if you created it (`EnterWorktree`), remove it with `ExitWorktree` (`remove`). Otherwise tell the user to close the session with `/exit`, choosing **remove**. Nothing is lost: the work is in `main`.
-7. Report what you checked and what you had to fix.
+6. **Worktree**: check nothing would be lost: `git status --porcelain` is empty and `git merge-base --is-ancestor HEAD origin/main` succeeds.
+   - Both pass and you created the worktree (`EnterWorktree`): remove it with `ExitWorktree`, `remove` and `discard_changes: true`, without asking. Its "commits to discard" warning compares against the user's local `main`, which may not have the merge yet: the commits are already in `origin/main`.
+   - Both pass and you didn't create it: tell the user to close the session with `/exit`, choosing **remove**.
+   - Either fails: stop and ask the user.
+7. Report what you checked and what you had to fix, and remind the user to update their main checkout: `git pull` on `main`. You don't touch it: it's theirs.
 
 ## Comments
 - Everything that happens on a sub-issue while you work is recorded as a comment on it: the plan, relevant changes to the plan or decisions taken with the user (e.g. after unblocking), and the summary.
