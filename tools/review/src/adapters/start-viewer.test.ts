@@ -1,0 +1,114 @@
+import { request } from "node:http";
+import { afterEach, describe, expect, it } from "vitest";
+import { type CheckState, EMPTY_CHECK_STATE } from "../check-state.ts";
+import { reportFixture } from "../report-fixture.ts";
+import { startViewer } from "./start-viewer.ts";
+
+type Response = { status: number; headers: Record<string, unknown>; body: string };
+
+const send = (
+  url: string,
+  options: { method?: string; headers?: Record<string, string> } = {},
+): Promise<Response> =>
+  new Promise((resolve, reject) => {
+    const req = request(
+      url,
+      { method: options.method ?? "GET", headers: options.headers },
+      (res) => {
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk: string) => {
+          body += chunk;
+        });
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body }));
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+
+let viewer: Awaited<ReturnType<typeof startViewer>> | undefined;
+
+const start = async (state: CheckState = EMPTY_CHECK_STATE) => {
+  const toggled: string[] = [];
+  viewer = await startViewer(
+    {
+      report: reportFixture(),
+      state,
+      onToggle: async (path) => {
+        toggled.push(path);
+        return { checked: new Set([path]), passed: false };
+      },
+    },
+    { port: 0 },
+  );
+  return { url: viewer.url, toggled };
+};
+
+afterEach(async () => {
+  await viewer?.close();
+  viewer = undefined;
+});
+
+describe("startViewer", () => {
+  it("listens on 127.0.0.1 and redirects / to the first file", async () => {
+    const { url } = await start();
+
+    expect(url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    expect(await send(`${url}/`)).toMatchObject({ status: 302, headers: { location: "/files/0" } });
+  });
+
+  it("serves a file page with the initial state and no scripts allowed", async () => {
+    const { url } = await start({ checked: new Set(["src/send-survey.ts"]), passed: true });
+
+    const response = await send(`${url}/files/0?view=full`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers["content-type"]).toBe("text/html; charset=utf-8");
+    expect(response.headers["content-security-policy"]).toContain("script-src 'none'");
+    expect(response.body).toContain("src/send-survey.ts");
+    expect(response.body).toContain("Reviewed (undo)");
+    expect(response.body).toContain("human-review set");
+  });
+
+  it("answers 404 for unknown pages", async () => {
+    const { url } = await start();
+
+    expect((await send(`${url}/files/99`)).status).toBe(404);
+    expect((await send(`${url}/nope`)).status).toBe(404);
+  });
+
+  it("toggles a check from its own origin and shows the new state", async () => {
+    const { url, toggled } = await start();
+
+    const response = await send(`${url}/files/0/check`, {
+      method: "POST",
+      headers: { origin: url },
+    });
+
+    expect(response).toMatchObject({ status: 303, headers: { location: "/files/0" } });
+    expect(toggled).toEqual(["src/send-survey.ts"]);
+    expect((await send(`${url}/files/0`)).body).toContain("Reviewed (undo)");
+  });
+
+  it("rejects a check from another origin or without one", async () => {
+    const { url, toggled } = await start();
+
+    const foreign = await send(`${url}/files/0/check`, {
+      method: "POST",
+      headers: { origin: "https://evil.example" },
+    });
+    const missing = await send(`${url}/files/0/check`, { method: "POST" });
+
+    expect([foreign.status, missing.status]).toEqual([403, 403]);
+    expect(toggled).toEqual([]);
+  });
+
+  it("rejects requests for another host name (DNS rebinding)", async () => {
+    const { url } = await start();
+
+    const response = await send(`${url}/files/0`, { headers: { host: "evil.example" } });
+
+    expect(response.status).toBe(403);
+  });
+});
