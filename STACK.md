@@ -15,8 +15,9 @@
 | `packages/core` | The framework: domain, red lines, models and interfaces, messaging and email. |
 | `apps/web` | Next.js app: events API, survey web, company dashboard. |
 | `services/analysis` | Analysis service: analyzes responses and generates findings. |
+| `tools/review` | Review report: builds and serves an interactive report for a PR. Dev-only, never shipped. |
 
-Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`). Inside `packages/core/src`: `domain`, `ports`, `use-cases`, `adapters` (see `CONVENTIONS.md`).
+Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`, `@fenix/review`). Inside `packages/core/src`: `domain`, `ports`, `use-cases`, `adapters` (see `CONVENTIONS.md`).
 
 ## Database
 | Piece | Choice | Why |
@@ -43,6 +44,8 @@ Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`). 
 | Layer boundaries | Biome `noRestrictedImports`: `domain`, `ports` and `use-cases` in `packages/core` only use relative imports, never into `adapters` | Enforces ports and adapters (`CONVENTIONS.md`). |
 | Tests | Vitest with v8 coverage, one shared config for all workspaces. Unit and integration tests run together; integration tests need the local database | Fast, TypeScript native. Adapters are tested against the real database. |
 | Coverage | 80% lines, functions, branches, statements; the run fails below it | Same threshold locally and in CI. |
+| Tools | Dev-only workspaces under `tools/`, with dev-only dependencies; never shipped | Help build fenix without adding to what runs in production. |
+| Review report | `tools/review`: a bundle built from git, `gh` and the worker's notes; a viewer on `node:http` with server-rendered HTML and no client JS; highlight.js for syntax highlighting | Large PRs are slow to review on GitHub. Nothing to compile. See `HARDENING.md`. |
 
 ## Commands
 Run from the repo root.
@@ -60,6 +63,8 @@ Run from the repo root.
 | `pnpm lint` | Lint and format check; fails on errors. |
 | `pnpm format` | Apply format and safe lint fixes. |
 | `pnpm typecheck` | Type-check every workspace. |
+| `pnpm review:build <pr>` | Build the PR's review report: reads `.review/<pr>/notes.json`, writes `.review/<pr>/report.json`. |
+| `pnpm review <pr>` | Serve the PR's review report on `127.0.0.1` and print its URL. |
 | `podman build -f apps/web/Dockerfile -t fenix-web .` | Build the web image (`docker` works the same). |
 | `podman run --rm -p 3000:3000 fenix-web` | Run the web image on http://localhost:3000. |
 

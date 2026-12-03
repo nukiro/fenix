@@ -1,6 +1,6 @@
 # fenix — Hardening
 
-How the web app (`apps/web`) and its database are protected and why. Any security change must respect it. Tools and versions live in `STACK.md`.
+How the web app (`apps/web`), its database and the review report (`tools/review`) are protected and why. Any security change must respect it. Tools and versions live in `STACK.md`.
 
 fenix promises that nobody will know who answered (`MANIFESTO.md`). Each measure here protects that promise, and each one is cheap. They don't replace writing safe code: they limit the damage when something fails (a bug, an injected script, a compromised dependency).
 
@@ -40,6 +40,17 @@ Set in `next.config.ts` on every response.
 | Local PostgreSQL bound to `127.0.0.1` | Only the local machine reaches the database. | Local credentials are simple; nobody on the network can use them. |
 | Image pinned by digest, updated by Dependabot with the 3-day cooldown | The database image is exactly the one reviewed. | Same supply chain rules as the web image. |
 | Deleting a survey cascades to its response, answers and finding links | One delete removes everything the person shared. | "Your data is yours": deleting can't leave answers behind. |
+
+## Review report
+`tools/review`. A dev-only tool, run by the reviewer on their machine.
+
+| Measure | What it does | Why |
+|---|---|---|
+| Viewer listens only on `127.0.0.1`, on a random port | Only the local machine reaches it. | The report holds the PR's code and notes; nobody on the network should read it. |
+| Requests whose `Host` or `Origin` isn't the viewer's own are rejected | Another site open in the browser can't read the report or post a check. | Stops DNS rebinding and cross-site requests that could set `human-review` in the reviewer's name. |
+| All report text is HTML-escaped | Code, notes and test names show as text, never as markup. | A PR can't inject scripts into the reviewer's browser. |
+| `.review/` is git-ignored | The bundle (notes, report, checks) is never committed. | It's a review aid, not source; it stays out of history. |
+| GitHub writes (`human-review` status, comment) use the reviewer's own `gh` | The status and comment are attributed to the person who checked the files. | Checking files is a human act; the bot never claims it. |
 
 ## Not covered here
 - **Content Security Policy (CSP):** the strongest defense against XSS, but it must fit the real app code (scripts, styles, Next.js nonces).
