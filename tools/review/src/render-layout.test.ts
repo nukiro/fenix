@@ -11,7 +11,6 @@ const layout = (options: { current?: number; checked?: string[]; passed?: boolea
     report,
     state: { checked: new Set(options.checked ?? []), passed: options.passed ?? false },
     ...(options.current !== undefined && { current: options.current }),
-    title: "Page",
     main: "<p>main</p>",
     aside: "<p>aside</p>",
   });
@@ -64,9 +63,22 @@ describe("renderLayout", () => {
     expect(html).toMatch(/package\.json<\/a>/);
   });
 
-  it("links home, marking it current when no file is", () => {
-    expect(layout()).toContain('<a href="/" aria-current="page">Home</a>');
-    expect(layout({ current: 0 })).toContain('<a href="/">Home</a>');
+  it("titles every page Review - <pr>", () => {
+    expect(layout()).toContain("<title>Review - 42</title>");
+    expect(layout({ current: 0 })).toContain("<title>Review - 42</title>");
+  });
+
+  it("heads the index with the PR title linking home, then a link to the PR", () => {
+    const html = layout({ current: 0 });
+
+    expect(html).toContain(
+      '<h1><a href="/">Send surveys</a></h1>\n<p class="pr-link"><a href="https://github.com/nukiro/fenix/pull/42">Link to the PR #42</a></p>',
+    );
+    expect(html).not.toContain(">Home</a>");
+  });
+
+  it("marks the title as current on the home page", () => {
+    expect(layout()).toContain('<h1><a href="/" aria-current="page">Send surveys</a></h1>');
   });
 
   it("has a resizable index, the viewer script and the page content", () => {
@@ -87,7 +99,6 @@ describe("renderLayout", () => {
     const html = renderLayout({
       report: reportFixture({ title: "<script>x</script>" }),
       state: EMPTY_CHECK_STATE,
-      title: "Page",
       main: "",
     });
 

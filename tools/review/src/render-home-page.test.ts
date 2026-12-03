@@ -73,6 +73,6 @@ describe("renderHomePage", () => {
     const html = home(overview);
 
     expect(html).toContain("4 files: 1 must, 1 should, 2 optional.");
-    expect(html).toContain('<a href="/" aria-current="page">Home</a>');
+    expect(html).toContain('<h1><a href="/" aria-current="page">Send surveys</a></h1>');
   });
 });

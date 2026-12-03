@@ -59,7 +59,7 @@ describe("startViewer", () => {
 
     expect(url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
     expect(response.status).toBe(200);
-    expect(response.body).toContain('<a href="/" aria-current="page">Home</a>');
+    expect(response.body).toContain('<h1><a href="/" aria-current="page">Send surveys</a></h1>');
   });
 
   it("serves its own scripts", async () => {
