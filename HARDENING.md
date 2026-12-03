@@ -49,9 +49,11 @@ Set in `next.config.ts` on every response.
 | Viewer listens only on `127.0.0.1`, on a random port | Only the local machine reaches it. | The report holds the PR's code and notes; nobody on the network should read it. |
 | Requests whose `Host` or `Origin` isn't the viewer's own are rejected | Another site open in the browser can't read the report or post a check. | Stops DNS rebinding and cross-site requests that could set `human-review` in the reviewer's name. |
 | All report text is HTML-escaped | Code, notes and test names show as text, never as markup. | A PR can't inject scripts into the reviewer's browser. |
+| `Content-Security-Policy` with `default-src 'none'` and `script-src 'none'`; forms only to itself; no framing | The browser runs no script and loads nothing from outside, even if escaping ever fails. | The pages have no client JS, so blocking every script costs nothing. |
+| `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` | Links out (to the PR) don't leak the local URL; responses are never sniffed as another type. | Same baseline as the web app. |
 | `.review/` is git-ignored | The bundle (notes, report, checks) is never committed. | It's a review aid, not source; it stays out of history. |
 | GitHub writes (`human-review` status, comment) use the reviewer's own `gh` | The status and comment are attributed to the person who checked the files. | Checking files is a human act; the bot never claims it. |
 
 ## Not covered here
-- **Content Security Policy (CSP):** the strongest defense against XSS, but it must fit the real app code (scripts, styles, Next.js nonces).
+- **Content Security Policy (CSP) for the web app:** the strongest defense against XSS, but it must fit the real app code (scripts, styles, Next.js nonces).
 - **HSTS (`Strict-Transport-Security`):** only applies over HTTPS and depends on where TLS ends in deployment; hard to undo once browsers cache it.
