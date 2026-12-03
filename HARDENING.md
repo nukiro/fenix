@@ -39,7 +39,7 @@ Each survey email carries a link `<PUBLIC_APP_URL>/s/<token>`.
 |---|---|---|
 | Token of 256 random bits | The link can't be guessed or enumerated. | Whoever has the link can open the survey: it must belong to the person alone. |
 | Only the token's SHA-256 hash stored, unique | The database never holds the token in clear. | A leaked database or backup can't open anyone's survey. Tokens are long and random, so a fast hash is enough. |
-| Expires 7 days after the event (`occurredAt`); events whose window already passed are rejected | An old link found in a mailbox is useless. | Less time for a leaked link to be used; fenix only asks about something the person just lived. |
+| Expires 7 days after the event (`occurredAt`); events whose window already passed, or dated in the future (beyond 5 minutes of clock skew), are rejected | An old link found in a mailbox is useless, and no link lives longer than 7 days. | Less time for a leaked link to be used; fenix only asks about something the person just lived. |
 
 ## Container
 `apps/web/Dockerfile`.

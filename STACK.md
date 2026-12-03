@@ -33,7 +33,7 @@ Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`). 
 |---|---|---|
 | Endpoint | `POST /api/events` in `apps/web`; JSON body `event` (the event key), `email`, `occurredAt` (ISO 8601) | A company tells fenix a person just lived an event. |
 | Auth | `Authorization: Bearer <API key>` | One key per company; in 0.1.0 it comes from `pnpm db:seed`. |
-| Response | `202` with no body once the email is sent. Otherwise JSON `{ error, message }`: `401` missing or invalid key, `404` unknown event, `422` invalid body or the survey window already passed, `502` email not sent | Clear errors the company can act on. |
+| Response | `202` with no body once the email is sent. Otherwise JSON `{ error, message }`: `401` missing or invalid key, `404` unknown event, `422` invalid body, the survey window already passed or `occurredAt` in the future, `502` email not sent | Clear errors the company can act on. |
 | Sending | Synchronous, no retries: if the email fails, the survey stays unsent | Simple; the company learns about the failure right away. |
 
 ## Email
