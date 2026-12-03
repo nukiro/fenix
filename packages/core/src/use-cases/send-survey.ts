@@ -56,6 +56,12 @@ export const createSendSurvey =
     const event = await dependencies.events.findByKey(company.id, input.eventKey);
     if (!event) return { ok: false, error: "event-not-found" };
 
+    // Companies usually send an event as it happens, but it can arrive late: their service
+    // queues it and it goes out minutes or hours later, our API was down and they retry later,
+    // or they send events in batches (e.g. every hour). So the link's 7 days count from when
+    // the person lived the event (`occurredAt`), not from when fenix receives it. That date
+    // comes from outside: one in the future would be an event not lived yet, and a link that
+    // outlives 7 days.
     const now = dependencies.now();
     if (Survey.isInFuture(input.occurredAt, now)) return { ok: false, error: "occurred-in-future" };
     const expiresAt = Survey.expiresAt(input.occurredAt);
