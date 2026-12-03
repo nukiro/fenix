@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Use when creating fenix GitHub issues, either a parent issue (Feature, Task or Bug) after talking with the user or the sub-issues that split a parent into ordered steps. Defines the title, body, issue type, size, dependencies, assignee and milestone.
+description: Use when creating fenix GitHub issues, either a parent issue (Feature, Task or Bug) after talking with the user or the sub-issues that split a parent into ordered steps. Defines the title, body, issue type, label, size, dependencies, assignee and milestone.
 argument-hint: "[parent | sub <parent-number>] [summary]"
 ---
 
@@ -11,10 +11,10 @@ Issues are short. They say *what* and *why*, not *how*. The agent that picks one
 Parent issues and sub-issues are created as the `fenix-ai-agent[bot]` GitHub App: every write below goes through `.claude/bin/fenix-ai-agent-gh`, never plain `gh`.
 
 ## Model
-| Level | What | Issue type | Body |
-|---|---|---|---|
-| Parent issue | Something the user wants built, agreed with the planner | `Feature` / `Task` / `Bug` | Context, Goal, Folders |
-| Sub-issue | One step of a parent. A parent has at least one. | none (Size field) | Description, Folders |
+| Level | What | Issue type | Label | Body |
+|---|---|---|---|---|
+| Parent issue | Something the user wants built, agreed with the planner | `Feature` / `Task` / `Bug` | `product` / `tooling` | Context, Goal, Folders |
+| Sub-issue | One step of a parent. A parent has at least one. | none (Size field) | none | Description, Folders |
 
 ### Docs sub-issue (always first)
 Every parent's **first** sub-issue is its documentation step, so docs stay ordered and easy to find at review.
@@ -24,12 +24,19 @@ Every parent's **first** sub-issue is its documentation step, so docs stay order
 - Usually size `XS` or `S`. Folders: repo root.
 
 ### Type (parent only)
-Use GitHub's native issue type (`--type`). No labels.
+Use GitHub's native issue type (`--type`).
 | Type | When |
 |---|---|
 | `Feature` | New capability that touches **several** folders (e.g. `apps/web` + `packages/core`). |
 | `Task` | Work that touches **one** folder only. |
 | `Bug` | Something that doesn't work as expected. |
+
+### Label (parent only)
+Exactly one label per parent (`--label`). Sub-issues have none. Both labels exist; never create others.
+| Label | When |
+|---|---|
+| `product` (default) | fenix itself: its code, infra and CI. |
+| `tooling` | How the team works, not the product: agents, hooks, skills, dev tools. |
 
 ### Size (sub-issues only)
 Set in GitHub's native **Size** issue field, never in the body. Size measures complexity, not time.
@@ -77,10 +84,10 @@ Sub-issue body:
 - Status: always `Backlog`, for parent and sub-issues (set with the `issue-status` skill). The user moves a parent to `Todo` once reviewed; the `worker` agent moves its sub-issues.
 
 ## Procedure
-1. Draft the title, type and body. **Show the draft to the user and create it only once they agree.** For sub-issues, show the whole ordered list at once.
+1. Draft the title, type, label and body. **Show the draft to the user and create it only once they agree.** For sub-issues, show the whole ordered list at once.
 2. Create the parent:
    ```bash
-   .claude/bin/fenix-ai-agent-gh issue create --title "<title>" --type Feature --assignee "$(gh api user --jq .login)" [--milestone v0.1.0] --body "$(cat <<'EOF'
+   .claude/bin/fenix-ai-agent-gh issue create --title "<title>" --type Feature --label product --assignee "$(gh api user --jq .login)" [--milestone v0.1.0] --body "$(cat <<'EOF'
    ...
    EOF
    )"
