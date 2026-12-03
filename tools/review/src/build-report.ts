@@ -80,6 +80,11 @@ export const buildReport = async (
   if (stale) {
     return { ok: false, error: `Note for ${stale.path}, which isn't in the PR's diff.` };
   }
+  const { overview } = input.notes;
+  const lost = overview?.startHere.find((entry) => !paths.has(entry.path));
+  if (lost) {
+    return { ok: false, error: `Start here lists ${lost.path}, which isn't in the PR's diff.` };
+  }
 
   // Reading order: priority first, then the worker's order; unnoted files last, in diff order.
   const order = new Map(input.notes.files.map((note, index) => [note.path, index]));
@@ -103,6 +108,7 @@ export const buildReport = async (
       url: pullRequest.url,
       base,
       head,
+      ...(overview && { overview }),
       files: sorted,
     },
   };

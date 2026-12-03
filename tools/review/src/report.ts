@@ -11,8 +11,28 @@ export type FileNote = {
   readonly decision?: string;
 };
 
+export type StartHere = { readonly path: string; readonly why: string };
+
+export type DecisionOutsidePlan = {
+  readonly decision: string;
+  readonly why: string;
+  readonly issue?: number;
+};
+
+export type LayerNote = { readonly name: string; readonly look: string };
+
+/** The PR at a glance, for the viewer's home page. */
+export type Overview = {
+  readonly startHere: readonly StartHere[];
+  /** Mermaid source, as GitHub draws it. */
+  readonly flow?: string;
+  readonly decisionsOutsidePlan: readonly DecisionOutsidePlan[];
+  readonly layers: readonly LayerNote[];
+};
+
 /** What the worker writes to `.review/<pr>/notes.json`. Files are listed in reading order. */
 export type Notes = {
+  readonly overview?: Overview;
   readonly files: readonly FileNote[];
 };
 
@@ -59,5 +79,6 @@ export type Report = {
   readonly url: string;
   readonly base: string;
   readonly head: string;
+  readonly overview?: Overview;
   readonly files: readonly ReportFile[];
 };
