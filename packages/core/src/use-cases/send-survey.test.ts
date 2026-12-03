@@ -193,6 +193,26 @@ describe("sendSurvey", () => {
     expect(emailSender.sent).toEqual([]);
   });
 
+  it("rejects an event dated in the future", async () => {
+    const result = await createSendSurvey(dependencies())({
+      ...input,
+      occurredAt: new Date("2099-01-01T00:00:00Z"),
+    });
+
+    expect(result).toEqual({ ok: false, error: "occurred-in-future" });
+    expect(surveys.stored.size).toBe(0);
+    expect(emailSender.sent).toEqual([]);
+  });
+
+  it("accepts an event a few minutes ahead, from a company clock that runs fast", async () => {
+    const result = await createSendSurvey(dependencies())({
+      ...input,
+      occurredAt: new Date("2026-12-02T09:04:00Z"),
+    });
+
+    expect(result).toEqual({ ok: true });
+  });
+
   it("keeps the survey unsent when the email fails", async () => {
     const sendSurvey = createSendSurvey(dependencies({ emailSender: new FailingEmailSender() }));
 
