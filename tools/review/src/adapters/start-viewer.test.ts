@@ -39,6 +39,7 @@ const start = async (state: CheckState = EMPTY_CHECK_STATE) => {
         toggled.push(path);
         return { checked: new Set([path]), passed: false };
       },
+      assets: { "viewer.js": "/* viewer */", "mermaid.js": "/* mermaid */" },
     },
     { port: 0 },
   );
@@ -51,21 +52,39 @@ afterEach(async () => {
 });
 
 describe("startViewer", () => {
-  it("listens on 127.0.0.1 and redirects / to the first file", async () => {
+  it("listens on 127.0.0.1 and serves the home page at /", async () => {
     const { url } = await start();
 
+    const response = await send(`${url}/`);
+
     expect(url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
-    expect(await send(`${url}/`)).toMatchObject({ status: 302, headers: { location: "/files/0" } });
+    expect(response.status).toBe(200);
+    expect(response.body).toContain('<a href="/" aria-current="page">Home</a>');
   });
 
-  it("serves a file page with the initial state and no scripts allowed", async () => {
+  it("serves its own scripts", async () => {
+    const { url } = await start();
+
+    const viewerScript = await send(`${url}/assets/viewer.js`);
+    const mermaid = await send(`${url}/assets/mermaid.js`);
+
+    expect(viewerScript).toMatchObject({
+      status: 200,
+      body: "/* viewer */",
+      headers: { "content-type": "text/javascript; charset=utf-8" },
+    });
+    expect(mermaid).toMatchObject({ status: 200, body: "/* mermaid */" });
+    expect((await send(`${url}/assets/other.js`)).status).toBe(404);
+  });
+
+  it("serves a file page with the initial state, allowing only its own scripts", async () => {
     const { url } = await start({ checked: new Set(["src/send-survey.ts"]), passed: true });
 
     const response = await send(`${url}/files/0?view=full`);
 
     expect(response.status).toBe(200);
     expect(response.headers["content-type"]).toBe("text/html; charset=utf-8");
-    expect(response.headers["content-security-policy"]).toContain("script-src 'none'");
+    expect(response.headers["content-security-policy"]).toContain("script-src 'self'");
     expect(response.body).toContain("src/send-survey.ts");
     expect(response.body).toContain("Reviewed (undo)");
     expect(response.body).toContain("<code>human-review</code> set");

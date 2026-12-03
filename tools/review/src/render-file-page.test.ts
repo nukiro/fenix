@@ -7,17 +7,10 @@ const report = reportFixture();
 const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
 
 describe("renderFilePage", () => {
-  it("lists files by priority with progress, marking the current and checked ones", () => {
-    const html = renderFilePage({
-      report,
-      index: 1,
-      view: "diff",
-      state: { checked: new Set(["src/send-survey.ts"]), passed: false },
-    });
+  it("shows the index with the file as current", () => {
+    const html = renderFilePage({ report, index: 1, view: "diff", state: EMPTY_CHECK_STATE });
 
-    expect(text(html)).toMatch(/Must 1\/1 .*Should 0\/1 .*Optional 0\/2/);
-    expect(html).toMatch(/<a href="\/files\/0" class="checked">[^<]*src\/send-survey\.ts/);
-    expect(html).toMatch(/<a href="\/files\/1" aria-current="page">[^<]*src\/clock\.ts/);
+    expect(html).toContain('<a href="/files/1" class="file" aria-current="page">');
   });
 
   it("shows the diff with line numbers and highlighting from the full files", () => {
@@ -73,7 +66,7 @@ describe("renderFilePage", () => {
 
     expect(unchecked).toContain('<form method="post" action="/files/0/check">');
     expect(unchecked).toContain("Mark as reviewed");
-    expect(checked).toContain("Reviewed (undo)");
+    expect(checked).toContain('<button class="reviewed">✓ Reviewed (undo)</button>');
   });
 
   it("follows the system's light or dark mode", () => {
