@@ -18,6 +18,10 @@ const ERRORS: Readonly<
     status: 422,
     message: "The event happened 7 or more days ago: it's too late to ask about it.",
   },
+  "occurred-in-future": {
+    status: 422,
+    message: "`occurredAt` is in the future: send the event once the person has lived it.",
+  },
   "send-failed": { status: 502, message: "The survey email couldn't be sent. Try again later." },
 };
 
