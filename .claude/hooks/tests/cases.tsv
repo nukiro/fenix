@@ -139,6 +139,10 @@ allow	guard-bash	Bash	planner	gh api graphql -f query='{repository(owner:"nukiro
 allow	guard-bash	Bash	planner	.claude/bin/fenix-ai-agent-gh api graphql -f i=I -f f=F -f o=O -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}}'
 allow	guard-planner	Bash	planner	.claude/bin/fenix-ai-agent-gh api graphql -f i=I -f f=F -f o=O -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}}'
 deny	guard-bash	Bash	planner	gh api graphql -f i=I -f f=F -f o=O -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}}'
+# --- planner: every parent issue gets a label (product or tooling), set by the bot
+allow	guard-bash	Bash	planner	.claude/bin/fenix-ai-agent-gh issue create --title x --type Task --label tooling --assignee "$(gh api user --jq .login)" --body y
+allow	guard-planner	Bash	planner	.claude/bin/fenix-ai-agent-gh issue create --title x --type Task --label tooling --assignee "$(gh api user --jq .login)" --body y
+deny	guard-bash	Bash	planner	gh issue create --title x --type Task --label tooling --body y
 # --- worker: safety checks before removing its worktree
 allow	guard-worker	Bash	worker	git status --porcelain && git merge-base --is-ancestor HEAD origin/main	/home/u/fenix/.claude/worktrees/11-base
 allow	guard-bash	Bash	worker	git status --porcelain && git merge-base --is-ancestor HEAD origin/main	/home/u/fenix/.claude/worktrees/11-base
