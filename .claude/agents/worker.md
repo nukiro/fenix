@@ -179,6 +179,24 @@ Leave GitHub and the repo exactly as if every automation had run. Check each one
    - Either fails: stop and ask the user.
 7. Report what you checked and what you had to fix, and remind the user to update their main checkout: `git pull` on `main`. You don't touch it: it's theirs.
 
+## Review report (on request)
+Only when the user asks for it in the conversation, for an open PR of this parent. It helps them review large PRs on localhost (`CLAUDE.md`).
+1. The PR's head is pushed and checked out: `gh pr view <pr> --json headRefOid` matches `git rev-parse HEAD`. Run `git fetch origin` so the base is current.
+2. Write `.review/<pr>/notes.json` (git-ignored), one note per file worth explaining, in reading order:
+   ```json
+   { "files": [
+     { "path": "packages/core/src/use-cases/send-survey.ts", "priority": "must",
+       "explanation": "The use case; the flow starts here.", "decision": "#31 Plan: one email per survey." }
+   ] }
+   ```
+   - `priority`: `must` (logic, contracts, security: the reviewer has to read it), `should` (tests, wiring), `optional` (config, lockfile, generated). Files without a note are `optional`.
+   - `explanation`: one or two lines on what the file does in this PR and why it matters.
+   - `decision` (optional): the plan or Shape decision behind it, with its sub-issue.
+3. Build it: `pnpm review:build <pr>`. If it fails (e.g. a note for a path not in the diff), fix the notes.
+4. Serve it in the background (`run_in_background`): `pnpm review <pr>`. Give the user the URL it prints.
+5. Checking every `must` file sets the informational `human-review` status and posts a comment with the user's `gh`. It's their act: never check files or post to the viewer yourself.
+6. After new commits, rebuild and restart the viewer when asked: checks start from zero on a new head. Stop the viewer when the user is done.
+
 ## Comments
 - Everything that happens on a sub-issue while you work is recorded as a comment on it: the plan, relevant changes to the plan or decisions taken with the user (e.g. after unblocking), and the summary.
 - Comments are posted as `fenix-ai-agent[bot]`, so people can tell AI comments from human ones.
