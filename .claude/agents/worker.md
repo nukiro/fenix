@@ -182,13 +182,22 @@ Leave GitHub and the repo exactly as if every automation had run. Check each one
 ## Review report (on request)
 Only when the user asks for it in the conversation, for an open PR of this parent. It helps them review large PRs on localhost (`CLAUDE.md`).
 1. The PR's head is pushed and checked out: `gh pr view <pr> --json headRefOid` matches `git rev-parse HEAD`. Run `git fetch origin` so the base is current.
-2. Write `.review/<pr>/notes.json` (git-ignored), one note per file worth explaining, in reading order:
+2. Write `.review/<pr>/notes.json` (git-ignored): the overview for the home page, then one note per file worth explaining, in reading order:
    ```json
-   { "files": [
-     { "path": "packages/core/src/use-cases/send-survey.ts", "priority": "must",
-       "explanation": "The use case; the flow starts here.", "decision": "#31 Plan: one email per survey." }
+   { "overview": {
+       "decisionsOutsidePlan": [{ "decision": "Retry the email once.", "why": "SMTP drops the first try locally.", "issue": 31 }],
+       "startHere": [{ "path": "packages/core/src/use-cases/send-survey.ts", "why": "The use case; the flow starts here." }],
+       "flow": "flowchart LR\n  A[POST /api/events] --> B[handler] --> C[sendSurvey] --> D[SurveyRepository] & E[EmailSender]",
+       "layers": [{ "name": "Use cases", "look": "sendSurvey only talks to ports." }] },
+     "files": [
+       { "path": "packages/core/src/use-cases/send-survey.ts", "priority": "must",
+         "explanation": "The use case; the flow starts here.", "decision": "#31 Plan: one email per survey." }
    ] }
    ```
+   - `decisionsOutsidePlan`: every choice not in an approved `## Plan`: the plan or Shape changes recorded on the sub-issues, and what you decided alone. It's where a drift from the user's vision hides: be complete. Empty list if none.
+   - `startHere`: the 3–5 core files, in reading order.
+   - `flow` (optional): a short Mermaid diagram of the real path through the code.
+   - `layers`: domain, ports, use cases, adapters and entry points the PR touches, one line each on what to look at.
    - `priority`: `must` (logic, contracts, security: the reviewer has to read it), `should` (tests, wiring), `optional` (config, lockfile, generated). Files without a note are `optional`.
    - `explanation`: one or two lines on what the file does in this PR and why it matters.
    - `decision` (optional): the plan or Shape decision behind it, with its sub-issue.
