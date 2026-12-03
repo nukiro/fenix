@@ -127,9 +127,21 @@ The reviewer leaves one inline comment per finding and a verdict comment: `Revie
 2. **Decide each finding yourself**: apply it if it's right, skip it if it isn't. Ask the user only when it needs their call (area-level decisions).
 3. Apply what goes in the same way you build: tests first when behavior changes, atomic commits with `Refs #<sub-issue>`, all tests and the build pass. Push.
 4. Reply on every reviewer thread as the bot (`Done in <commit>: ...` or `Not applied: <reason>`) and resolve it (commands in "Changes requested" below). Human reviewers read these and say if a skipped one should go in.
-5. Post a short **testing guide** as a PR comment, as the bot: the key steps a reviewer follows to test it by hand. Bullets, no more than needed.
+5. Post one short **review guide** as a PR comment, as the bot. Every PR gets it; keep it minimal, it's for the record. Don't repeat the PR body.
+   - **Start here**: the 3–5 key files, in reading order, one line each on why.
+   - **Decisions outside the plan**: plan or Shape changes agreed while building (recorded on the sub-issues) and choices the plan didn't cover, each with why. `None.` if there are none.
+   - **How to test**: the key steps to test it by hand.
    ```markdown
-   **How to test**
+   **Review guide**
+
+   Start here
+   - `packages/core/src/use-cases/send-survey.ts`: the use case; the flow starts here.
+   - `packages/core/src/ports/survey-repository.ts`: the new port.
+
+   Decisions outside the plan
+   - None.
+
+   How to test
    - Setup: `pnpm install`, `podman compose up -d`, `pnpm db:seed`
    - Send an event: `curl -X POST localhost:3000/api/events -H "Authorization: Bearer <key>" -d '{...}'`
    - Expect: a survey email in the local inbox; open the link and answer.
