@@ -68,7 +68,7 @@ describe("startViewer", () => {
     expect(response.headers["content-security-policy"]).toContain("script-src 'none'");
     expect(response.body).toContain("src/send-survey.ts");
     expect(response.body).toContain("Reviewed (undo)");
-    expect(response.body).toContain("human-review set");
+    expect(response.body).toContain("<code>human-review</code> set");
   });
 
   it("answers 404 for unknown pages", async () => {
