@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    // A dev tool that runs on Node.
+    "types": ["node"]
+  },
+  "include": ["src", "scripts"]
+}

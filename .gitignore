@@ -13,6 +13,9 @@ next-env.d.ts
 # Tests
 coverage/
 
+# Review report bundles (HARDENING.md)
+.review/
+
 # Environment and secrets
 .env
 .env.*
