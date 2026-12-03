@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "./database.ts";
@@ -57,16 +58,17 @@ const insertEvent = async () => {
   return { company, event, question, yes, late };
 };
 
+const surveyOf = (eventId: string, tokenHash: string = randomUUID()) => ({
+  eventId,
+  email: "person@example.com",
+  occurredAt: new Date("2026-12-01T10:00:00Z"),
+  tokenHash,
+  expiresAt: new Date("2026-12-08T10:00:00Z"),
+});
+
 const insertAnsweredSurvey = async () => {
   const fixture = await insertEvent();
-  const [survey] = await db
-    .insert(surveys)
-    .values({
-      eventId: fixture.event.id,
-      email: "person@example.com",
-      occurredAt: new Date("2026-12-01T10:00:00Z"),
-    })
-    .returning();
+  const [survey] = await db.insert(surveys).values(surveyOf(fixture.event.id)).returning();
   if (!survey) throw new Error("survey not inserted");
   const [response] = await db.insert(responses).values({ surveyId: survey.id }).returning();
   if (!response) throw new Error("response not inserted");
@@ -151,6 +153,15 @@ describe("database schema", () => {
     await expect(
       db.insert(questions).values({ eventId: event.id, position: 4, text: "One too many" }),
     ).rejects.toMatchObject({ cause: { code: CHECK_VIOLATION } });
+  });
+
+  it("rejects two surveys with the same link token hash", async () => {
+    const { event } = await insertEvent();
+    await db.insert(surveys).values(surveyOf(event.id, "c".repeat(64)));
+
+    await expect(
+      db.insert(surveys).values(surveyOf(event.id, "c".repeat(64))),
+    ).rejects.toMatchObject({ cause: { code: UNIQUE_VIOLATION } });
   });
 
   it("stores when a survey was sent, opened and answered", async () => {

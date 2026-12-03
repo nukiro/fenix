@@ -5,10 +5,11 @@ How the web app (`apps/web`) and its database are protected and why. Any securit
 fenix promises that nobody will know who answered (`MANIFESTO.md`). Each measure here protects that promise, and each one is cheap. They don't replace writing safe code: they limit the damage when something fails (a bug, an injected script, a compromised dependency).
 
 ## Outbound calls
-The app makes no call home. Updates come only through Dependabot.
+The app makes no call home. Updates come only through Dependabot. The one outbound call is sending survey emails.
 
 | Measure | What it does | Why |
 |---|---|---|
+| Resend is the one allowed outbound call | Only the Resend email sender calls out, to `https://api.resend.com/emails`, to deliver a survey email. Without `RESEND_API_KEY` the console sender is used and nothing leaves. | The person's email address goes only to the provider that delivers the email, and only to send it. |
 | `NEXT_TELEMETRY_DISABLED=1` in every `next` script and in the image | Next.js sends no usage telemetry. | Nothing leaves our machines unless we decide it. |
 | `experimental.agentUpgrade: false` in `next.config.ts` | `next dev` and `next build` don't query npm for advisories and don't stop coding agents to suggest `next upgrade`. | Upgrades go only through Dependabot and the 72h minimum release age (`STACK.md`), never through an agent following a prompt. |
 
@@ -22,6 +23,23 @@ Set in `next.config.ts` on every response.
 | `X-Content-Type-Options: nosniff` | The browser trusts the declared `Content-Type` and never guesses it. | A file served as text or image being run as a script (XSS). | Closes a classic XSS path at no cost. |
 | `X-Frame-Options: DENY` | No site can embed fenix in an `<iframe>`. | Clickjacking: a hidden fenix page under a fake one tricks the person into clicking (an answer, deleting their data). | Answers and actions must be the person's own choice. The company dashboard can't be embedded either. |
 | `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()` | Blocks browser APIs fenix doesn't use. | An injected script asking for camera, microphone or location; interest-based ad tracking. | "We keep only what you share": what can't be asked for can't be taken. |
+
+## Events API
+`POST /api/events` (`STACK.md`, Events API).
+
+| Measure | What it does | Why |
+|---|---|---|
+| API key on every request (`Authorization: Bearer`) | The key is hashed and looked up; missing or unknown → `401`. A company only reaches its own events. | Nobody can create surveys, and send emails, on behalf of a company. |
+| Body validated at the edge | `event`, `email` and `occurredAt` are checked before anything runs; invalid → `422`. | Inside, the code trusts its types (`CONVENTIONS.md`). |
+
+## Survey links
+Each survey email carries a link `<PUBLIC_APP_URL>/s/<token>`.
+
+| Measure | What it does | Why |
+|---|---|---|
+| Token of 256 random bits | The link can't be guessed or enumerated. | Whoever has the link can open the survey: it must belong to the person alone. |
+| Only the token's SHA-256 hash stored, unique | The database never holds the token in clear. | A leaked database or backup can't open anyone's survey. Tokens are long and random, so a fast hash is enough. |
+| Expires 7 days after the event (`occurredAt`); events whose window already passed, or dated in the future (beyond 5 minutes of clock skew), are rejected | An old link found in a mailbox is useless, and no link lives longer than 7 days. | Less time for a leaked link to be used; fenix only asks about something the person just lived. |
 
 ## Container
 `apps/web/Dockerfile`.
