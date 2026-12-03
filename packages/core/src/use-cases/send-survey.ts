@@ -16,6 +16,7 @@ export type SendSurveyError =
   | "invalid-api-key"
   | "event-not-found"
   | "window-passed"
+  | "occurred-in-future"
   | "send-failed";
 
 export type SendSurveyResult =
@@ -56,6 +57,7 @@ export const createSendSurvey =
     if (!event) return { ok: false, error: "event-not-found" };
 
     const now = dependencies.now();
+    if (Survey.isInFuture(input.occurredAt, now)) return { ok: false, error: "occurred-in-future" };
     const expiresAt = Survey.expiresAt(input.occurredAt);
     if (now >= expiresAt) return { ok: false, error: "window-passed" };
 

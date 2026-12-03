@@ -18,7 +18,12 @@ export type Survey = Entity & {
 
 // Ask only about something the person just lived (FOUNDATIONS.md, principle 5).
 const LINK_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+// A company's clock may run a little ahead of fenix's.
+const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
 export const Survey = {
   expiresAt: (occurredAt: Date): Date => new Date(occurredAt.getTime() + LINK_LIFETIME_MS),
+  /** An event dated in the future hasn't been lived yet, and would stretch the link's lifetime. */
+  isInFuture: (occurredAt: Date, now: Date): boolean =>
+    occurredAt.getTime() > now.getTime() + CLOCK_SKEW_MS,
 };
