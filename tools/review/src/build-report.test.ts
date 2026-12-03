@@ -175,4 +175,49 @@ describe("buildReport", () => {
       error: "Note for src/gone.ts, which isn't in the PR's diff.",
     });
   });
+
+  it("copies the overview into the report", async () => {
+    const overview = {
+      startHere: [{ path: "src/send-survey.ts", why: "The use case." }],
+      flow: "flowchart LR\n  A --> B",
+      decisionsOutsidePlan: [],
+      layers: [{ name: "Use cases", look: "One email per survey." }],
+    };
+
+    const result = await buildReport(
+      { git: fakeGit(DIFF, FILES), pullRequests: fakePullRequests() },
+      { pr: 42, notes: { ...notes, overview } },
+    );
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.report.overview).toEqual(overview);
+  });
+
+  it("has no overview when the notes have none", async () => {
+    const result = await buildReport(
+      { git: fakeGit(DIFF, FILES), pullRequests: fakePullRequests() },
+      { pr: 42, notes },
+    );
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.report).not.toHaveProperty("overview");
+  });
+
+  it("rejects a start here file that isn't in the diff", async () => {
+    const overview = {
+      startHere: [{ path: "src/gone.ts", why: "Old." }],
+      decisionsOutsidePlan: [],
+      layers: [],
+    };
+
+    const result = await buildReport(
+      { git: fakeGit(DIFF, FILES), pullRequests: fakePullRequests() },
+      { pr: 42, notes: { ...notes, overview } },
+    );
+
+    expect(result).toEqual({
+      ok: false,
+      error: "Start here lists src/gone.ts, which isn't in the PR's diff.",
+    });
+  });
 });

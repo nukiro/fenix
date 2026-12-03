@@ -49,4 +49,47 @@ describe("parseNotes", () => {
       error: "a.ts has more than one note.",
     });
   });
+
+  describe("overview", () => {
+    const overview = {
+      startHere: [{ path: "a.ts", why: "The use case." }],
+      flow: "flowchart LR\n  A --> B",
+      decisionsOutsidePlan: [
+        { decision: "Strict CSP.", why: "No inline scripts.", issue: 73 },
+        { decision: "Random port.", why: "Parallel sessions." },
+      ],
+      layers: [{ name: "Use cases", look: "No git calls." }],
+    };
+
+    it("accepts an overview", () => {
+      expect(parseNotes({ overview, files: [] })).toEqual({
+        ok: true,
+        notes: { overview, files: [] },
+      });
+    });
+
+    it("accepts an overview without a flow, and empty lists", () => {
+      const minimal = { startHere: [], decisionsOutsidePlan: [], layers: [] };
+
+      expect(parseNotes({ overview: minimal, files: [] })).toEqual({
+        ok: true,
+        notes: { overview: minimal, files: [] },
+      });
+    });
+
+    it.each([
+      ["not an object", 1],
+      ["start here not a list", { ...overview, startHere: {} }],
+      ["a start here entry without why", { ...overview, startHere: [{ path: "a.ts" }] }],
+      ["a flow not text", { ...overview, flow: 1 }],
+      ["a decision without why", { ...overview, decisionsOutsidePlan: [{ decision: "x" }] }],
+      [
+        "an issue not a number",
+        { ...overview, decisionsOutsidePlan: [{ decision: "x", why: "y", issue: "73" }] },
+      ],
+      ["a layer without look", { ...overview, layers: [{ name: "Domain" }] }],
+    ])("rejects %s", (_case, value) => {
+      expect(parseNotes({ overview: value, files: [] })).toMatchObject({ ok: false });
+    });
+  });
 });
