@@ -26,7 +26,9 @@ const HOST = "127.0.0.1";
 const SECURITY_HEADERS = {
   "Content-Security-Policy":
     "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
-  "Referrer-Policy": "no-referrer",
+  // Not `no-referrer`: with it, browsers send `Origin: null` on form posts and every check is
+  // rejected. `same-origin` keeps the real origin for our own posts and sends nothing elsewhere.
+  "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
 };
 
