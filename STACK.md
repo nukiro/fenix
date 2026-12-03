@@ -45,7 +45,7 @@ Packages are scoped `@fenix/` (`@fenix/core`, `@fenix/web`, `@fenix/analysis`, `
 | Tests | Vitest with v8 coverage, one shared config for all workspaces. Unit and integration tests run together; integration tests need the local database | Fast, TypeScript native. Adapters are tested against the real database. |
 | Coverage | 80% lines, functions, branches, statements; the run fails below it | Same threshold locally and in CI. |
 | Tools | Dev-only workspaces under `tools/`, with dev-only dependencies; never shipped | Help build fenix without adding to what runs in production. |
-| Review report | `tools/review`: a bundle built from git, `gh` and the worker's notes; a viewer on `node:http` with server-rendered HTML and no client JS; highlight.js for syntax highlighting | Large PRs are slow to review on GitHub. Nothing to compile. See `HARDENING.md`. |
+| Review report | `tools/review`: a bundle built from git, `gh` and the worker's notes; a viewer on `node:http` with server-rendered HTML and one small script (plain JS, types checked by `tsc`); highlight.js for syntax highlighting; Mermaid for the flow diagram | Large PRs are slow to review on GitHub. Nothing to compile. See `HARDENING.md`. |
 
 ## Commands
 Run from the repo root.
