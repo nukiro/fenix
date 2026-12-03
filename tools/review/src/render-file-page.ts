@@ -82,19 +82,25 @@ const renderNotes = (file: ReportFile): string => {
   return notes + decision + tests;
 };
 
+// Colors follow the system's light or dark mode; no switch, no script.
 const STYLE = `
-body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#1f2328;display:grid;grid-template-columns:280px 1fr 320px;height:100vh}
-nav,main,aside{overflow:auto;padding:12px 16px}nav{border-right:1px solid #d0d7de;background:#f6f8fa}aside{border-left:1px solid #d0d7de}
-h1{font-size:15px;margin:0 0 8px}h2{font-size:13px;margin:16px 0 4px;text-transform:uppercase;color:#59636e}h2 span{float:right}
-ul{list-style:none;padding:0;margin:0}nav li a{display:block;padding:2px 4px;color:#1f2328;text-decoration:none;word-break:break-all;border-radius:4px}
-nav a[aria-current]{background:#ddf4ff}nav a.checked::before{content:"✓ ";color:#1a7f37}aside li{margin:2px 0}
-header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}header a[aria-current]{font-weight:bold;color:#1f2328}
-.passed{background:#dafbe1;padding:6px 8px;border-radius:6px}
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--border:#d0d7de;--panel:#f6f8fa;--link:#0969da;--current:#ddf4ff;--ok:#1a7f37;--passed:#dafbe1;
+--add:#e6ffec;--del:#ffebe9;--hunk:#ddf4ff;--keyword:#cf222e;--string:#0a3069;--number:#0550ae;--title:#8250df}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--border:#3d444d;--panel:#151b23;--link:#4493f8;--current:#1f3a5f;--ok:#3fb950;--passed:#1b3a26;
+--add:#12261e;--del:#2d1517;--hunk:#162a45;--keyword:#ff7b72;--string:#a5d6ff;--number:#79c0ff;--title:#d2a8ff}}
+body{margin:0;font:14px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--bg);display:grid;grid-template-columns:280px 1fr 320px;height:100vh}
+a{color:var(--link)}button{font:inherit}
+nav,main,aside{overflow:auto;padding:12px 16px}nav{border-right:1px solid var(--border);background:var(--panel)}aside{border-left:1px solid var(--border)}
+h1{font-size:15px;margin:0 0 8px}h2{font-size:13px;margin:16px 0 4px;text-transform:uppercase;color:var(--muted)}h2 span{float:right}
+ul{list-style:none;padding:0;margin:0}nav li a{display:block;padding:2px 4px;color:var(--fg);text-decoration:none;word-break:break-all;border-radius:4px}
+nav a[aria-current]{background:var(--current)}nav a.checked::before{content:"✓ ";color:var(--ok)}aside li{margin:2px 0}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}header a[aria-current]{font-weight:bold;color:var(--fg)}
+.passed{background:var(--passed);padding:6px 8px;border-radius:6px}
 table.code{border-collapse:collapse;width:100%;font:12px/1.45 ui-monospace,monospace}td{padding:0 8px;vertical-align:top}
-td:not(:last-child){color:#59636e;text-align:right;user-select:none;width:1%}td code{white-space:pre-wrap;word-break:break-all}
-tr.add{background:#e6ffec}tr.del{background:#ffebe9}tr.hunk td{background:#ddf4ff;color:#59636e;text-align:left}
-.hljs-keyword,.hljs-meta,.hljs-selector-tag{color:#cf222e}.hljs-string,.hljs-regexp{color:#0a3069}.hljs-comment{color:#59636e;font-style:italic}
-.hljs-number,.hljs-literal,.hljs-attr,.hljs-variable,.hljs-built_in{color:#0550ae}.hljs-title,.hljs-type,.hljs-section{color:#8250df}
+td:not(:last-child){color:var(--muted);text-align:right;user-select:none;width:1%}td code{white-space:pre-wrap;word-break:break-all}
+tr.add{background:var(--add)}tr.del{background:var(--del)}tr.hunk td{background:var(--hunk);color:var(--muted);text-align:left}
+.hljs-keyword,.hljs-meta,.hljs-selector-tag{color:var(--keyword)}.hljs-string,.hljs-regexp{color:var(--string)}.hljs-comment{color:var(--muted);font-style:italic}
+.hljs-number,.hljs-literal,.hljs-attr,.hljs-variable,.hljs-built_in{color:var(--number)}.hljs-title,.hljs-type,.hljs-section{color:var(--title)}
 `;
 
 /** One page per file: index by priority on the left, the code in the middle, the worker's notes on the right. */
@@ -113,7 +119,7 @@ export const renderFilePage = ({ report, index, view, state }: RenderFilePageInp
       : renderFull(file);
 
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>#${report.pr} ${escapeHtml(file.path)}</title><style>${STYLE}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>#${report.pr} ${escapeHtml(file.path)}</title><style>${STYLE}</style></head>
 <body>
 <nav><h1><a href="${escapeHtml(report.url)}">#${report.pr}</a> ${escapeHtml(report.title)}</h1>
 ${state.passed ? '<p class="passed"><code>human-review</code> set</p>' : ""}${renderIndex(report, index, state.checked)}</nav>
