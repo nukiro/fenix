@@ -45,12 +45,19 @@ Read in this order:
 ## 3. Plan every sub-issue, then get one OK
 1. Plan each open sub-issue in order, one by one, with the full parent in mind so early steps don't block later ones. Per sub-issue:
    - **Goal**: what it delivers, in one line.
-   - **Approach**: how you'll build it, in 2–4 bullets (modules, interfaces). No file list.
+   - **Approach**: how you'll build it, in 2–4 bullets (modules, layers). No file list.
+   - **Shape**: the new types, ports and use cases with their signatures, then one line with the flow between them. Only what's new or changes. `None` when the sub-issue adds no code interfaces (docs, tooling).
+     ```ts
+     type Survey = Entity & { readonly eventId: string; readonly token: string };
+     interface SurveyRepository { save(survey: Survey): Promise<void> }
+     function sendSurvey(deps: { surveys: SurveyRepository; email: EmailSender; clock: Clock }, event: Event): Promise<SendSurveyResult>
+     ```
+     Flow: `POST /api/events` → `sendSurvey` → `SurveyRepository.save` → `EmailSender.send`.
    - **Decisions**: choices made and why. If a decision is the user's call (area-level details like channels, question bank, analysis, billing), ask. Don't invent it.
    - **Verification**: how you'll prove it works. At least: it builds and tests pass.
    - **Out of scope**: what you won't touch.
 2. Show the full plan to the user and say which delivery mode you'll use.
-3. **Wait for the user's explicit OK.** Don't write code before it. If they ask for changes, update the plan and ask again.
+3. **Wait for the user's explicit OK** on the plan, Shape included. Don't write code before it. If they ask for changes, update the plan and ask again.
 4. Once approved, post each sub-issue's plan as a comment on **that** sub-issue, headed `## Plan` (see Comments), and set it to **Todo**. Don't comment on the parent.
 
 ## 4. Build, one sub-issue at a time
@@ -64,6 +71,7 @@ For each sub-issue, in order (TDD):
 2. **Tests first**: write the unit tests for what the plan delivers. Run them and see them fail. No test setup in the repo yet: ask. (Docs sub-issue: no tests; check the docs match the plan and the code.)
 3. **Build** what its plan says until the tests pass. Nothing more.
    - Follow `CONVENTIONS.md` and the patterns already in the repo. If something you need isn't covered, ask.
+   - Stick to the approved Shape. If it has to change, agree it with the user before going on and record it as a comment on the sub-issue.
    - Happy path first. Done is better than perfect.
 4. **Verify**: run all tests, the build and the plan's checks.
    - **Never move to the next sub-issue until this one works.** Fix it first.
@@ -119,9 +127,21 @@ The reviewer leaves one inline comment per finding and a verdict comment: `Revie
 2. **Decide each finding yourself**: apply it if it's right, skip it if it isn't. Ask the user only when it needs their call (area-level decisions).
 3. Apply what goes in the same way you build: tests first when behavior changes, atomic commits with `Refs #<sub-issue>`, all tests and the build pass. Push.
 4. Reply on every reviewer thread as the bot (`Done in <commit>: ...` or `Not applied: <reason>`) and resolve it (commands in "Changes requested" below). Human reviewers read these and say if a skipped one should go in.
-5. Post a short **testing guide** as a PR comment, as the bot: the key steps a reviewer follows to test it by hand. Bullets, no more than needed.
+5. Post one short **review guide** as a PR comment, as the bot. Every PR gets it; keep it minimal, it's for the record. Don't repeat the PR body.
+   - **Start here**: the 3–5 key files, in reading order, one line each on why.
+   - **Decisions outside the plan**: plan or Shape changes agreed while building (recorded on the sub-issues) and choices the plan didn't cover, each with why. `None.` if there are none.
+   - **How to test**: the key steps to test it by hand.
    ```markdown
-   **How to test**
+   **Review guide**
+
+   Start here
+   - `packages/core/src/use-cases/send-survey.ts`: the use case; the flow starts here.
+   - `packages/core/src/ports/survey-repository.ts`: the new port.
+
+   Decisions outside the plan
+   - None.
+
+   How to test
    - Setup: `pnpm install`, `podman compose up -d`, `pnpm db:seed`
    - Send an event: `curl -X POST localhost:3000/api/events -H "Authorization: Bearer <key>" -d '{...}'`
    - Expect: a survey email in the local inbox; open the link and answer.
