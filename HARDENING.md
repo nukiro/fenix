@@ -53,7 +53,9 @@ Set in `next.config.ts` on every response.
 | Mermaid at `securityLevel: 'strict'` | The flow is sanitized and can't add click handlers or scripts. | The flow text comes from the worker's notes, not from us. |
 | `Referrer-Policy: same-origin`, `X-Content-Type-Options: nosniff` | Links out (to the PR) don't leak the local URL; responses are never sniffed as another type. | Not `no-referrer` as in the web app: with it, browsers send `Origin: null` on form posts and the `Origin` check would reject every check. |
 | `.review/` is git-ignored | The bundle (notes, report, checks) is never committed. | It's a review aid, not source; it stays out of history. |
-| GitHub writes (`human-review` status, comment) use the reviewer's own `gh` | The status and comment are attributed to the person who checked the files. | Checking files is a human act; the bot never claims it. |
+| GitHub writes (`human-review` status, comment, line comments) use the reviewer's own `gh` | They are attributed to the person reviewing. | Checking files and commenting are human acts; the bot never claims them. |
+| Line comments go to the reviewer's pending review | Nobody sees them until the reviewer submits the review on GitHub. | Approving or requesting changes stays an explicit act on GitHub. |
+| GitHub comments shown in the viewer are plain text, escaped | Other people's comments never render as markup. | A comment can't inject scripts into the reviewer's browser. |
 
 ## Not covered here
 - **Content Security Policy (CSP) for the web app:** the strongest defense against XSS, but it must fit the real app code (scripts, styles, Next.js nonces).

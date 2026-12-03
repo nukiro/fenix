@@ -26,6 +26,7 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 - For large PRs, ask the `worker` in its conversation for a review report. It writes the notes, builds the report (`pnpm review:build <pr>`), starts the viewer (`pnpm review <pr>`) and gives you its localhost URL.
 - The viewer lists files by priority (must, should, optional), with the diff or the full file, the explanation, tests and plan decision next to the code.
 - Checking every must-review file sets the `human-review` commit status on the PR's head and posts a one-line comment, with your `gh`. It's informational, not a required check: approving stays an explicit act on GitHub.
+- In the diff, click a line number to comment on it. Comments go to your pending review on GitHub, with your `gh`; submit the review there. The PR's comments show under their lines.
 
 ## AI identity
 Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so it's easy to tell from human work.
