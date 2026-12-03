@@ -2,13 +2,13 @@ import { request } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { type CheckState, EMPTY_CHECK_STATE } from "../check-state.ts";
 import { reportFixture } from "../report-fixture.ts";
-import { startViewer } from "./start-viewer.ts";
+import { startViewer, type ViewerDependencies } from "./start-viewer.ts";
 
 type Response = { status: number; headers: Record<string, unknown>; body: string };
 
 const send = (
   url: string,
-  options: { method?: string; headers?: Record<string, string> } = {},
+  options: { method?: string; headers?: Record<string, string>; body?: string } = {},
 ): Promise<Response> =>
   new Promise((resolve, reject) => {
     const req = request(
@@ -24,13 +24,16 @@ const send = (
       },
     );
     req.on("error", reject);
-    req.end();
+    req.end(options.body);
   });
 
 let viewer: Awaited<ReturnType<typeof startViewer>> | undefined;
 
+type CommentInput = Parameters<ViewerDependencies["onComment"]>[0];
+
 const start = async (state: CheckState = EMPTY_CHECK_STATE) => {
   const toggled: string[] = [];
+  const commented: CommentInput[] = [];
   viewer = await startViewer(
     {
       report: reportFixture(),
@@ -39,12 +42,20 @@ const start = async (state: CheckState = EMPTY_CHECK_STATE) => {
         toggled.push(path);
         return { checked: new Set([path]), passed: false };
       },
+      comments: [],
+      onComment: async (input) => {
+        commented.push(input);
+        if (input.body === "refuse") return { ok: false, error: "not-in-diff" };
+        return { ok: true, comments: [{ ...input, author: "nukiro", pending: true }] };
+      },
       assets: { "viewer.js": "/* viewer */", "mermaid.js": "/* mermaid */" },
     },
     { port: 0 },
   );
-  return { url: viewer.url, toggled };
+  return { url: viewer.url, toggled, commented };
 };
+
+const FORM = { "content-type": "application/x-www-form-urlencoded" };
 
 afterEach(async () => {
   await viewer?.close();
@@ -140,5 +151,60 @@ describe("startViewer", () => {
     const response = await send(`${url}/files/0`, { headers: { host: "evil.example" } });
 
     expect(response.status).toBe(403);
+  });
+
+  describe("line comments", () => {
+    it("shows the comment form for the line in the query", async () => {
+      const { url } = await start();
+
+      const chosen = await send(`${url}/files/0?comment=RIGHT:4`);
+      const invalid = await send(`${url}/files/0?comment=UP:x`);
+
+      expect(chosen.body).toContain('<input type="hidden" name="line" value="4">');
+      expect(invalid.body).not.toContain('class="comment-form"');
+    });
+
+    it("posts a comment from its own origin and goes back to the line with the new comments", async () => {
+      const { url, commented } = await start();
+
+      const response = await send(`${url}/files/0/comments`, {
+        method: "POST",
+        headers: { origin: url, ...FORM },
+        body: "side=RIGHT&line=4&body=Why+%3C3%3E%3F",
+      });
+
+      expect(response).toMatchObject({ status: 303, headers: { location: "/files/0#L-RIGHT-4" } });
+      expect(commented).toEqual([
+        { path: "src/send-survey.ts", side: "RIGHT", line: 4, body: "Why <3>?" },
+      ]);
+      expect((await send(`${url}/files/0`)).body).toContain("Why &lt;3&gt;?");
+    });
+
+    it("rejects a comment from another origin", async () => {
+      const { url, commented } = await start();
+
+      const response = await send(`${url}/files/0/comments`, {
+        method: "POST",
+        headers: { origin: "https://evil.example", ...FORM },
+        body: "side=RIGHT&line=4&body=x",
+      });
+
+      expect(response.status).toBe(403);
+      expect(commented).toEqual([]);
+    });
+
+    it("answers 400 for a bad form or a refused comment", async () => {
+      const { url } = await start();
+      const post = (body: string) =>
+        send(`${url}/files/0/comments`, {
+          method: "POST",
+          headers: { origin: url, ...FORM },
+          body,
+        });
+
+      expect((await post("side=UP&line=4&body=x")).status).toBe(400);
+      expect((await post("side=RIGHT&line=x&body=x")).status).toBe(400);
+      expect((await post("side=RIGHT&line=4&body=refuse")).status).toBe(400);
+    });
   });
 });

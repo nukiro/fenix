@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_CHECK_STATE } from "./check-state.ts";
+import type { LineComment } from "./ports/pull-request-comments.ts";
 import { renderFilePage } from "./render-file-page.ts";
 import { reportFixture } from "./report-fixture.ts";
 
@@ -17,8 +18,12 @@ describe("renderFilePage", () => {
     const html = renderFilePage({ report, index: 0, view: "diff", state: EMPTY_CHECK_STATE });
 
     expect(html).toContain("@@ -1,3 +1,4 @@");
-    expect(html).toMatch(/<tr class="del"><td>1<\/td><td><\/td><td>.*hljs-number">1</);
-    expect(html).toMatch(/<tr class="add"><td><\/td><td>1<\/td><td>.*hljs-number">2</);
+    expect(html).toMatch(
+      /<tr class="del"><td><a id="L-LEFT-1" href="\/files\/0\?comment=LEFT:1#L-LEFT-1">1<\/a><\/td><td><\/td><td>.*hljs-number">1</,
+    );
+    expect(html).toMatch(
+      /<tr class="add"><td><\/td><td><a id="L-RIGHT-1" href="\/files\/0\?comment=RIGHT:1#L-RIGHT-1">1<\/a><\/td><td>.*hljs-number">2</,
+    );
     // The comment spans two lines: both keep the comment highlighting.
     expect(html).toContain('<span class="hljs-comment">two */</span>');
   });
@@ -125,5 +130,78 @@ describe("renderFilePage", () => {
     expect(
       renderFilePage({ report: binary, index: 0, view: "diff", state: EMPTY_CHECK_STATE }),
     ).toContain("Binary file: no preview.");
+  });
+
+  describe("line comments", () => {
+    const comments: LineComment[] = [
+      {
+        path: "src/send-survey.ts",
+        side: "RIGHT",
+        line: 2,
+        body: "Why <this>?",
+        author: "nukiro",
+        pending: false,
+      },
+      {
+        path: "src/send-survey.ts",
+        side: "RIGHT",
+        line: 2,
+        body: "Agreed.",
+        author: "ana",
+        pending: true,
+      },
+      {
+        path: "src/send-survey.ts",
+        side: "LEFT",
+        line: 1,
+        body: "Was fine.",
+        author: "ana",
+        pending: false,
+      },
+      {
+        path: "src/clock.ts",
+        side: "RIGHT",
+        line: 1,
+        body: "Other file.",
+        author: "ana",
+        pending: false,
+      },
+    ];
+    const page = (extra: { commentAt?: { side: "LEFT" | "RIGHT"; line: number } } = {}) =>
+      renderFilePage({
+        report,
+        index: 0,
+        view: "diff",
+        state: EMPTY_CHECK_STATE,
+        comments,
+        ...extra,
+      });
+
+    it("shows the file's comments, escaped, under their line and side", () => {
+      const html = page();
+
+      expect(html).toMatch(
+        /id="L-RIGHT-2".*?<\/tr>\n<tr class="thread"><td colspan="3"><div class="comment"><strong>nukiro<\/strong><p>Why &lt;this&gt;\?<\/p><\/div><div class="comment"><strong>ana<\/strong> <span class="badge pending">pending<\/span><p>Agreed\.<\/p><\/div><\/td><\/tr>/s,
+      );
+      expect(html).toMatch(/id="L-LEFT-1".*?<\/tr>\n<tr class="thread">.*?Was fine\./s);
+      expect(html).not.toContain("Other file.");
+    });
+
+    it("shows a comment form under the chosen line", () => {
+      const html = page({ commentAt: { side: "RIGHT", line: 4 } });
+
+      expect(html).toMatch(
+        /id="L-RIGHT-4".*?<\/tr>\n<tr class="comment-form"><td colspan="3"><form method="post" action="\/files\/0\/comments"><input type="hidden" name="side" value="RIGHT"><input type="hidden" name="line" value="4"><textarea name="body" required autofocus><\/textarea>/s,
+      );
+      expect(html).toContain("<button>Comment</button>");
+      expect(html).toContain('<a href="/files/0#L-RIGHT-4">Cancel</a>');
+    });
+
+    it("has no form without a chosen line, and no comment links in the full file", () => {
+      expect(page()).not.toContain('class="comment-form"');
+      expect(
+        renderFilePage({ report, index: 0, view: "full", state: EMPTY_CHECK_STATE, comments }),
+      ).not.toContain("?comment=");
+    });
   });
 });
