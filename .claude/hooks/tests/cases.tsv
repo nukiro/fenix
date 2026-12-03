@@ -146,3 +146,10 @@ deny	guard-bash	Bash	planner	gh issue create --title x --type Task --label tooli
 # --- worker: safety checks before removing its worktree
 allow	guard-worker	Bash	worker	git status --porcelain && git merge-base --is-ancestor HEAD origin/main	/home/u/fenix/.claude/worktrees/11-base
 allow	guard-bash	Bash	worker	git status --porcelain && git merge-base --is-ancestor HEAD origin/main	/home/u/fenix/.claude/worktrees/11-base
+# --- worker: review report on request
+allow	guard-worker	Write	worker	/home/u/fenix/.claude/worktrees/70-report/.review/88/notes.json
+deny	guard-worker	Write	worker	/home/u/fenix/.review/88/notes.json
+allow	guard-worker	Bash	worker	pnpm review:build 88	/home/u/fenix/.claude/worktrees/70-report
+allow	guard-bash	Bash	worker	pnpm review:build 88	/home/u/fenix/.claude/worktrees/70-report
+allow	guard-worker	Bash	worker	pnpm review 88	/home/u/fenix/.claude/worktrees/70-report
+allow	guard-bash	Bash	worker	pnpm review 88	/home/u/fenix/.claude/worktrees/70-report
