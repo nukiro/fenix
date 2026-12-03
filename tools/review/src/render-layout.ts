@@ -96,6 +96,7 @@ header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px
 button.reviewed{background:var(--passed);color:var(--ok);border:1px solid var(--ok);border-radius:6px}
 .passed{background:var(--passed);padding:6px 8px;border-radius:6px}
 .outside{background:var(--warn);padding:8px 16px;border-radius:6px}main li{margin:4px 0}main ul{list-style:disc;padding-left:20px}
+tr.thread td,tr.comment-form td{padding:6px 12px;background:var(--panel);text-align:left;color:var(--fg);font:14px/1.5 system-ui,sans-serif}.comment{border:1px solid var(--border);border-radius:6px;padding:6px 10px;margin:4px 0;background:var(--bg)}.comment p{margin:4px 0 0;white-space:pre-wrap}.badge.pending{background:var(--warn)}textarea{width:100%;min-height:80px;font:inherit;box-sizing:border-box}td a[id]{color:inherit;text-decoration:none}td a[id]:hover{color:var(--link);text-decoration:underline}
 h3{font-size:13px;margin:10px 0 2px;font-family:ui-monospace,monospace;word-break:break-all}ul.tests{list-style:"- ";padding-left:20px}ul.tests li{margin:2px 0}ul.tests li::marker{color:var(--muted)}
 table.code{border-collapse:collapse;width:100%;font:12px/1.45 ui-monospace,monospace}td{padding:0 8px;vertical-align:top}
 td:not(:last-child){color:var(--muted);text-align:right;user-select:none;width:1%}td code{white-space:pre-wrap;word-break:break-all}

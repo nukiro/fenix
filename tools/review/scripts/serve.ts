@@ -2,9 +2,11 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { FileCheckStore } from "../src/adapters/file-check-store.ts";
+import { GhPullRequestComments } from "../src/adapters/gh-pull-request-comments.ts";
 import { GhReviewGate } from "../src/adapters/gh-review-gate.ts";
 import { ProcessCommandRunner } from "../src/adapters/process-command-runner.ts";
 import { startViewer } from "../src/adapters/start-viewer.ts";
+import { commentOnLine } from "../src/comment-on-line.ts";
 import type { Report } from "../src/report.ts";
 import { toggleCheck } from "../src/toggle-check.ts";
 import { readPrArgument, reviewDirectory } from "./review-paths.ts";
@@ -17,6 +19,7 @@ const report = JSON.parse(await readFile(join(dir, "report.json"), "utf8")) as R
 
 const checks = new FileCheckStore(dirname(dir));
 const gate = new GhReviewGate(runner);
+const pullRequestComments = new GhPullRequestComments(runner);
 const assets = {
   "viewer.js": await readFile(new URL("../client/viewer.js", import.meta.url), "utf8"),
   // Mermaid's self-contained browser bundle, from the dev dependency.
@@ -26,6 +29,13 @@ const viewer = await startViewer(
   {
     report,
     assets,
+    comments: await pullRequestComments.list(report.pr),
+    onComment: async (comment) => {
+      const result = await commentOnLine({ comments: pullRequestComments }, { report, ...comment });
+      if (!result.ok) return result;
+      console.log(`Comment added to your pending review on #${pr}: submit it on GitHub.`);
+      return { ok: true, comments: await pullRequestComments.list(report.pr) };
+    },
     state: await checks.load(report.pr, report.head),
     onToggle: async (path) => {
       const result = await toggleCheck({ checks, gate }, { report, path });
