@@ -110,16 +110,27 @@ describe("startViewer", () => {
     expect((await send(`${url}/files/0`)).body).toContain("Reviewed (undo)");
   });
 
-  it("rejects a check from another origin or without one", async () => {
+  it("lets the browser send its origin on its own form posts, and nothing to other sites", async () => {
+    const { url } = await start();
+
+    // With `no-referrer`, browsers send `Origin: null` on form posts and every check is rejected.
+    expect((await send(`${url}/files/0`)).headers["referrer-policy"]).toBe("same-origin");
+  });
+
+  it("rejects a check from another origin, a null one or without one", async () => {
     const { url, toggled } = await start();
 
     const foreign = await send(`${url}/files/0/check`, {
       method: "POST",
       headers: { origin: "https://evil.example" },
     });
+    const opaque = await send(`${url}/files/0/check`, {
+      method: "POST",
+      headers: { origin: "null" },
+    });
     const missing = await send(`${url}/files/0/check`, { method: "POST" });
 
-    expect([foreign.status, missing.status]).toEqual([403, 403]);
+    expect([foreign.status, opaque.status, missing.status]).toEqual([403, 403, 403]);
     expect(toggled).toEqual([]);
   });
 
