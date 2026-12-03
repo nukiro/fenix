@@ -36,18 +36,35 @@ const renderFull = (file: ReportFile): string => {
   return `<table class="code">${rows.join("\n")}</table>`;
 };
 
+/** "a › b › test" names grouped by their describe path ("a › b"), in order; top-level tests have none. */
+const renderTestNames = (names: readonly string[]): string => {
+  const groups = new Map<string, string[]>();
+  for (const name of names) {
+    const cut = name.lastIndexOf(" › ");
+    const describe = cut === -1 ? "" : name.slice(0, cut);
+    const test = cut === -1 ? name : name.slice(cut + " › ".length);
+    groups.set(describe, [...(groups.get(describe) ?? []), test]);
+  }
+  return [...groups]
+    .map(([describe, tests]) => {
+      const heading = describe === "" ? "" : `<h3>${escapeHtml(describe)}</h3>`;
+      const items = tests.map((test) => `<li>${escapeHtml(test)}</li>`).join("");
+      return `${heading}<ul class="tests">${items}</ul>`;
+    })
+    .join("");
+};
+
 const renderNotes = (file: ReportFile): string => {
+  const purpose = file.purpose ? `<h2>Purpose</h2><p>${escapeHtml(file.purpose)}</p>` : "";
   const notes = file.explanation
     ? `<h2>Why it matters</h2><p>${escapeHtml(file.explanation)}</p>`
     : "<p>No notes for this file.</p>";
   const decision = file.decision ? `<h2>Plan decision</h2><p>${escapeHtml(file.decision)}</p>` : "";
   const tests =
     file.tests && file.tests.names.length > 0
-      ? `<h2>Tests</h2><p><code>${escapeHtml(file.tests.path)}</code></p><ul>${file.tests.names
-          .map((name) => `<li>${escapeHtml(name)}</li>`)
-          .join("")}</ul>`
+      ? `<h2>Tests</h2><p><code>${escapeHtml(file.tests.path)}</code></p>${renderTestNames(file.tests.names)}`
       : "<h2>Tests</h2><p>No tests found.</p>";
-  return notes + decision + tests;
+  return purpose + notes + decision + tests;
 };
 
 /** One page per file: index by priority on the left, the code in the middle, the worker's notes on the right. */
