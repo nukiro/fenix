@@ -76,6 +76,13 @@ describe("renderFilePage", () => {
     expect(checked).toContain("Reviewed (undo)");
   });
 
+  it("follows the system's light or dark mode", () => {
+    const html = renderFilePage({ report, index: 0, view: "diff", state: EMPTY_CHECK_STATE });
+
+    expect(html).toContain('<meta name="color-scheme" content="light dark">');
+    expect(html).toMatch(/@media \(prefers-color-scheme: ?dark\)\{:root\{[^}]*--bg:/);
+  });
+
   it("says when human-review is set", () => {
     const pending = renderFilePage({ report, index: 0, view: "diff", state: EMPTY_CHECK_STATE });
     const passed = renderFilePage({
