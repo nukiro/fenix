@@ -51,7 +51,7 @@ Set in `next.config.ts` on every response.
 | All report text is HTML-escaped | Code, notes and test names show as text, never as markup. | A PR can't inject scripts into the reviewer's browser. |
 | `Content-Security-Policy` with `default-src 'none'` and `script-src 'self'`; forms only to itself; no framing | Only the viewer's own script files run (its small script and Mermaid's bundle, served from the dev dependency); no inline script, nothing from outside. | Markup a PR managed to inject still runs nothing, even if escaping ever fails. |
 | Mermaid at `securityLevel: 'strict'` | The flow is sanitized and can't add click handlers or scripts. | The flow text comes from the worker's notes, not from us. |
-| `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` | Links out (to the PR) don't leak the local URL; responses are never sniffed as another type. | Same baseline as the web app. |
+| `Referrer-Policy: same-origin`, `X-Content-Type-Options: nosniff` | Links out (to the PR) don't leak the local URL; responses are never sniffed as another type. | Not `no-referrer` as in the web app: with it, browsers send `Origin: null` on form posts and the `Origin` check would reject every check. |
 | `.review/` is git-ignored | The bundle (notes, report, checks) is never committed. | It's a review aid, not source; it stays out of history. |
 | GitHub writes (`human-review` status, comment) use the reviewer's own `gh` | The status and comment are attributed to the person who checked the files. | Checking files is a human act; the bot never claims it. |
 
