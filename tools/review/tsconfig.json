@@ -2,8 +2,11 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    // A dev tool that runs on Node.
-    "types": ["node"]
+    // A dev tool that runs on Node, plus the viewer's browser script in client/.
+    "types": ["node"],
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "allowJs": true,
+    "checkJs": true
   },
-  "include": ["src", "scripts"]
+  "include": ["src", "scripts", "client"]
 }

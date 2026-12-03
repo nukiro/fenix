@@ -2,12 +2,15 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import type { CheckState } from "../check-state.ts";
 import { type FileView, renderFilePage } from "../render-file-page.ts";
+import { renderHomePage } from "../render-home-page.ts";
 import type { Report } from "../report.ts";
 
 export type ViewerDependencies = {
   readonly report: Report;
   readonly state: CheckState;
   onToggle(path: string): Promise<CheckState>;
+  /** Scripts served at `/assets/<name>`: the viewer's own and Mermaid's bundle. */
+  readonly assets: Readonly<Record<string, string>>;
 };
 
 export type Viewer = {
@@ -18,13 +21,17 @@ export type Viewer = {
 // Only on this machine (HARDENING.md).
 const HOST = "127.0.0.1";
 
-// The page has no scripts: if escaping ever fails, the browser still runs nothing.
+// Only the viewer's own script files run: no inline script and nothing from outside, so markup a
+// PR managed to inject still runs nothing. Mermaid draws SVG with inline styles.
 const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
+
+const HTML = { "Content-Type": "text/html; charset=utf-8" };
+const SCRIPT = { "Content-Type": "text/javascript; charset=utf-8" };
 
 const send = (response: ServerResponse, status: number, body = "", headers = {}): void => {
   response.writeHead(status, { ...SECURITY_HEADERS, ...headers });
@@ -57,16 +64,19 @@ export const startViewer = async (
     const url = new URL(request.url ?? "/", `http://${HOST}`);
     const page = /^\/files\/(\d+)$/.exec(url.pathname);
     const check = /^\/files\/(\d+)\/check$/.exec(url.pathname);
+    const asset = /^\/assets\/([\w.-]+)$/.exec(url.pathname)?.[1];
 
     if (request.method === "GET" && url.pathname === "/") {
-      send(response, 302, "", { Location: "/files/0" });
+      send(response, 200, renderHomePage({ report: deps.report, state }), HTML);
+    } else if (request.method === "GET" && asset !== undefined) {
+      const script = Object.hasOwn(deps.assets, asset) ? deps.assets[asset] : undefined;
+      if (script === undefined) return send(response, 404, "Not found");
+      send(response, 200, script, SCRIPT);
     } else if (request.method === "GET" && page) {
       const index = fileIndex(page[1]);
       if (index === undefined) return send(response, 404, "Not found");
       const view: FileView = url.searchParams.get("view") === "full" ? "full" : "diff";
-      send(response, 200, renderFilePage({ report: deps.report, index, view, state }), {
-        "Content-Type": "text/html; charset=utf-8",
-      });
+      send(response, 200, renderFilePage({ report: deps.report, index, view, state }), HTML);
     } else if (request.method === "POST" && check) {
       // Only our own pages may post a check: it can set `human-review` in the reviewer's name.
       if (!origins.includes(request.headers.origin ?? "")) return send(response, 403, "Forbidden");

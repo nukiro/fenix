@@ -17,9 +17,15 @@ const report = JSON.parse(await readFile(join(dir, "report.json"), "utf8")) as R
 
 const checks = new FileCheckStore(dirname(dir));
 const gate = new GhReviewGate(runner);
+const assets = {
+  "viewer.js": await readFile(new URL("../client/viewer.js", import.meta.url), "utf8"),
+  // Mermaid's self-contained browser bundle, from the dev dependency.
+  "mermaid.js": await readFile(new URL(import.meta.resolve("mermaid/dist/mermaid.min.js")), "utf8"),
+};
 const viewer = await startViewer(
   {
     report,
+    assets,
     state: await checks.load(report.pr, report.head),
     onToggle: async (path) => {
       const result = await toggleCheck({ checks, gate }, { report, path });
