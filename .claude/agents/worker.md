@@ -45,12 +45,19 @@ Read in this order:
 ## 3. Plan every sub-issue, then get one OK
 1. Plan each open sub-issue in order, one by one, with the full parent in mind so early steps don't block later ones. Per sub-issue:
    - **Goal**: what it delivers, in one line.
-   - **Approach**: how you'll build it, in 2–4 bullets (modules, interfaces). No file list.
+   - **Approach**: how you'll build it, in 2–4 bullets (modules, layers). No file list.
+   - **Shape**: the new types, ports and use cases with their signatures, then one line with the flow between them. Only what's new or changes. `None` when the sub-issue adds no code interfaces (docs, tooling).
+     ```ts
+     type Survey = Entity & { readonly eventId: string; readonly token: string };
+     interface SurveyRepository { save(survey: Survey): Promise<void> }
+     function sendSurvey(deps: { surveys: SurveyRepository; email: EmailSender; clock: Clock }, event: Event): Promise<SendSurveyResult>
+     ```
+     Flow: `POST /api/events` → `sendSurvey` → `SurveyRepository.save` → `EmailSender.send`.
    - **Decisions**: choices made and why. If a decision is the user's call (area-level details like channels, question bank, analysis, billing), ask. Don't invent it.
    - **Verification**: how you'll prove it works. At least: it builds and tests pass.
    - **Out of scope**: what you won't touch.
 2. Show the full plan to the user and say which delivery mode you'll use.
-3. **Wait for the user's explicit OK.** Don't write code before it. If they ask for changes, update the plan and ask again.
+3. **Wait for the user's explicit OK** on the plan, Shape included. Don't write code before it. If they ask for changes, update the plan and ask again.
 4. Once approved, post each sub-issue's plan as a comment on **that** sub-issue, headed `## Plan` (see Comments), and set it to **Todo**. Don't comment on the parent.
 
 ## 4. Build, one sub-issue at a time
@@ -64,6 +71,7 @@ For each sub-issue, in order (TDD):
 2. **Tests first**: write the unit tests for what the plan delivers. Run them and see them fail. No test setup in the repo yet: ask. (Docs sub-issue: no tests; check the docs match the plan and the code.)
 3. **Build** what its plan says until the tests pass. Nothing more.
    - Follow `CONVENTIONS.md` and the patterns already in the repo. If something you need isn't covered, ask.
+   - Stick to the approved Shape. If it has to change, agree it with the user before going on and record it as a comment on the sub-issue.
    - Happy path first. Done is better than perfect.
 4. **Verify**: run all tests, the build and the plan's checks.
    - **Never move to the next sub-issue until this one works.** Fix it first.
