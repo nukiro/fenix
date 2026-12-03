@@ -73,8 +73,8 @@ export class GhPullRequestComments implements PullRequestComments {
   async list(pr: number): Promise<readonly LineComment[]> {
     const data = await this.#graphql(
       LIST_THREADS,
-      { pr: String(pr) },
-      { owner: "{owner}", name: "{repo}" },
+      { pr: String(pr), owner: "{owner}", name: "{repo}" },
+      {},
     );
     if (!isRecord(dig(data, "repository", "pullRequest"))) throw unexpected(`#${pr}'s comments`);
     return nodes(data, "repository", "pullRequest", "reviewThreads").flatMap(toComments);
@@ -93,8 +93,8 @@ export class GhPullRequestComments implements PullRequestComments {
   async #pendingReview(pr: number, head: string): Promise<string> {
     const data = await this.#graphql(
       FIND_PENDING_REVIEW,
-      { pr: String(pr) },
-      { owner: "{owner}", name: "{repo}" },
+      { pr: String(pr), owner: "{owner}", name: "{repo}" },
+      {},
     );
     const pullRequest = dig(data, "repository", "pullRequest", "id");
     if (typeof pullRequest !== "string") throw unexpected(`#${pr}'s pending review`);
