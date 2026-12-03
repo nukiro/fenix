@@ -191,6 +191,7 @@ Only when the user asks for it in the conversation, for an open PR of this paren
        "layers": [{ "name": "Use cases", "look": "sendSurvey only talks to ports." }] },
      "files": [
        { "path": "packages/core/src/use-cases/send-survey.ts", "priority": "must",
+         "purpose": "The send survey use case: picks the questions and sends the email.",
          "explanation": "The use case; the flow starts here.", "decision": "#31 Plan: one email per survey." }
    ] }
    ```
@@ -199,6 +200,7 @@ Only when the user asks for it in the conversation, for an open PR of this paren
    - `flow` (optional): a short Mermaid diagram of the real path through the code.
    - `layers`: domain, ports, use cases, adapters and entry points the PR touches, one line each on what to look at.
    - `priority`: `must` (logic, contracts, security: the reviewer has to read it), `should` (tests, wiring), `optional` (config, lockfile, generated). Files without a note are `optional`.
+   - `purpose`: what the file is and what it's for, whatever this PR changes (e.g. "The Company types.", "The business logic for closing a finding."). Always write it: it gives the reviewer context.
    - `explanation`: one or two lines on what the file does in this PR and why it matters.
    - `decision` (optional): the plan or Shape decision behind it, with its sub-issue.
 3. Build it: `pnpm review:build <pr>`. If it fails (e.g. a note for a path not in the diff), fix the notes.
