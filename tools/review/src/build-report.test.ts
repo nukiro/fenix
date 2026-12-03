@@ -80,6 +80,7 @@ const notes: Notes = {
     {
       path: "src/send-survey.ts",
       priority: "must",
+      purpose: "The send survey use case.",
       explanation: "The use case.",
       decision: "One email per survey.",
     },
@@ -106,6 +107,7 @@ describe("buildReport", () => {
     expect(sendSurvey).toMatchObject({
       status: "modified",
       priority: "must",
+      purpose: "The send survey use case.",
       explanation: "The use case.",
       decision: "One email per survey.",
       before: "a",

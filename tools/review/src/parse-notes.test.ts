@@ -13,6 +13,20 @@ describe("parseNotes", () => {
     expect(parseNotes(input)).toEqual({ ok: true, notes: input });
   });
 
+  it("accepts the file's purpose", () => {
+    const input = {
+      files: [{ path: "a.ts", priority: "must", purpose: "The Company types.", explanation: "x" }],
+    };
+
+    expect(parseNotes(input)).toEqual({ ok: true, notes: input });
+  });
+
+  it("rejects a purpose that isn't text", () => {
+    expect(
+      parseNotes({ files: [{ path: "a.ts", priority: "must", purpose: 1, explanation: "x" }] }),
+    ).toEqual({ ok: false, error: "a.ts: purpose must be text." });
+  });
+
   it("drops unknown fields", () => {
     const result = parseNotes({
       extra: 1,

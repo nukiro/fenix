@@ -81,13 +81,23 @@ describe("renderLayout", () => {
     expect(layout()).toContain('<h1><a href="/" aria-current="page">Send surveys</a></h1>');
   });
 
-  it("has a resizable index, the viewer script and the page content", () => {
+  it("has a resizable index and notes panel, the viewer script and the page content", () => {
     const html = layout();
 
-    expect(html).toContain('<div class="resizer" role="separator"');
+    expect(html).toContain(
+      '</nav>\n<div class="resizer" data-panel="nav" role="separator" aria-orientation="vertical" aria-label="Resize the index" tabindex="0"></div>\n<main><p>main</p></main>',
+    );
+    expect(html).toContain(
+      '</main>\n<div class="resizer" data-panel="aside" role="separator" aria-orientation="vertical" aria-label="Resize the notes" tabindex="0"></div>\n<aside><p>aside</p></aside>',
+    );
     expect(html).toContain('<script src="/assets/viewer.js" defer></script>');
-    expect(html).toContain("<main><p>main</p></main>");
-    expect(html).toContain("<aside><p>aside</p></aside>");
+  });
+
+  it("has no notes panel or its handle when there are no notes", () => {
+    const html = renderLayout({ report, state: EMPTY_CHECK_STATE, main: "" });
+
+    expect(html).not.toContain('data-panel="aside"');
+    expect(html).not.toContain("<aside>");
   });
 
   it("says when human-review is set", () => {

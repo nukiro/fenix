@@ -16,6 +16,7 @@ const sendSurvey: ReportFile = {
   status: "modified",
   binary: false,
   priority: "must",
+  purpose: "The send survey use case & its <rules>.",
   explanation: "The use case: <sends> one email.",
   decision: "One email per survey.",
   before: "const a = 1;\n/* one\ntwo */\n",
@@ -32,7 +33,15 @@ const sendSurvey: ReportFile = {
       ],
     },
   ],
-  tests: { path: "src/send-survey.test.ts", names: ["sendSurvey › sends one email"] },
+  tests: {
+    path: "src/send-survey.test.ts",
+    names: [
+      "sendSurvey › sends one email",
+      "sendSurvey › skips opted-out people",
+      "sendSurvey › when the event is unknown › returns not found",
+      "runs at the top level",
+    ],
+  },
 };
 
 const clock: ReportFile = {

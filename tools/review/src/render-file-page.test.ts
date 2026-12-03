@@ -39,13 +39,27 @@ describe("renderFilePage", () => {
     expect(html).toContain('href="/files/0?view=diff" aria-current="page"');
   });
 
-  it("shows the explanation escaped, the plan decision and the tests", () => {
+  it("shows the purpose first, then the explanation and the plan decision, escaped", () => {
     const html = renderFilePage({ report, index: 0, view: "diff", state: EMPTY_CHECK_STATE });
 
-    expect(html).toContain("The use case: &lt;sends&gt; one email.");
+    expect(html).toMatch(
+      /<h2>Purpose<\/h2><p>The send survey use case &amp; its &lt;rules&gt;\.<\/p><h2>Why it matters<\/h2><p>The use case: &lt;sends&gt; one email\.<\/p>/,
+    );
     expect(html).toContain("One email per survey.");
-    expect(html).toContain("src/send-survey.test.ts");
-    expect(html).toContain("sendSurvey › sends one email");
+  });
+
+  it("groups the tests by their describe path, each test on its own line", () => {
+    const html = renderFilePage({ report, index: 0, view: "diff", state: EMPTY_CHECK_STATE });
+
+    expect(html).toContain("<p><code>src/send-survey.test.ts</code></p>");
+    expect(html).toContain(
+      '<h3>sendSurvey</h3><ul class="tests"><li>sends one email</li><li>skips opted-out people</li></ul>',
+    );
+    expect(html).toContain(
+      '<h3>sendSurvey › when the event is unknown</h3><ul class="tests"><li>returns not found</li></ul>',
+    );
+    expect(html).toContain('<ul class="tests"><li>runs at the top level</li></ul>');
+    expect(html).not.toContain("sendSurvey › sends one email");
   });
 
   it("says when a file has no notes or tests", () => {
