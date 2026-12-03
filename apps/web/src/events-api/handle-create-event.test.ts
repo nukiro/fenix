@@ -100,6 +100,7 @@ describe("handleCreateEvent", () => {
     ["invalid-api-key", 401],
     ["event-not-found", 404],
     ["window-passed", 422],
+    ["occurred-in-future", 422],
     ["send-failed", 502],
   ] as const)("answers a %s result with %i and a message", async (error, status) => {
     const response = await handleCreateEvent(request(body), failingWith(error));
