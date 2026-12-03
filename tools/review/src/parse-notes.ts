@@ -19,18 +19,23 @@ const isPriority = (value: unknown): value is Priority =>
 
 const parseNote = (value: unknown, index: number): FileNote | string => {
   if (!isRecord(value)) return `files[${index}] must be an object.`;
-  const { path, priority, explanation, decision } = value;
+  const { path, priority, purpose, explanation, decision } = value;
   if (typeof path !== "string" || path === "") return `files[${index}].path must be a file path.`;
   if (!isPriority(priority)) {
     return `${path}: priority must be one of ${PRIORITIES.join(", ")}.`;
   }
+  if (purpose !== undefined && typeof purpose !== "string") return `${path}: purpose must be text.`;
   if (typeof explanation !== "string") return `${path}: explanation must be text.`;
   if (decision !== undefined && typeof decision !== "string") {
     return `${path}: decision must be text.`;
   }
-  return decision === undefined
-    ? { path, priority, explanation }
-    : { path, priority, explanation, decision };
+  return {
+    path,
+    priority,
+    ...(purpose !== undefined && { purpose }),
+    explanation,
+    ...(decision !== undefined && { decision }),
+  };
 };
 
 const isText = (value: unknown): value is string => typeof value === "string";

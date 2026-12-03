@@ -57,6 +57,7 @@ const toReportFile = async (
   return {
     ...file,
     priority: note?.priority ?? "optional",
+    ...(note?.purpose !== undefined && { purpose: note.purpose }),
     ...(note && { explanation: note.explanation }),
     ...(note?.decision !== undefined && { decision: note.decision }),
     ...(before !== undefined && { before }),

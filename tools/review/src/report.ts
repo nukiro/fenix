@@ -7,6 +7,8 @@ export const PRIORITIES: readonly Priority[] = ["must", "should", "optional"];
 export type FileNote = {
   readonly path: string;
   readonly priority: Priority;
+  /** What the file is and what it's for, for context: "the Company types", "the business logic". */
+  readonly purpose?: string;
   readonly explanation: string;
   readonly decision?: string;
 };
@@ -63,6 +65,7 @@ export type FileTests = {
 
 export type ReportFile = FileDiff & {
   readonly priority: Priority;
+  readonly purpose?: string;
   readonly explanation?: string;
   readonly decision?: string;
   /** Full file at the merge base; absent when added or binary. */
