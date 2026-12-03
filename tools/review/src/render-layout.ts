@@ -8,7 +8,6 @@ export type RenderLayoutInput = {
   readonly state: CheckState;
   /** Index of the file shown; absent on the home page. */
   readonly current?: number;
-  readonly title: string;
   readonly main: string;
   readonly aside?: string;
 };
@@ -89,7 +88,7 @@ nav,main,aside{overflow:auto;padding:12px 16px}nav{background:var(--panel)}aside
 h1{font-size:15px;margin:0 0 8px}h2{font-size:13px;margin:16px 0 4px;text-transform:uppercase;color:var(--muted)}
 summary{font-size:13px;font-weight:600;margin:12px 0 4px;text-transform:uppercase;color:var(--muted);cursor:pointer}summary span{float:right}
 ul{list-style:none;padding:0;margin:0}li.dir{color:var(--muted);font:12px ui-monospace,monospace;margin:6px 0 2px;word-break:break-all}
-nav .home{margin:0 0 8px}nav a.file{display:block;padding:2px 4px 2px 12px;color:var(--fg);text-decoration:none;word-break:break-all;border-radius:4px}
+nav h1 a{color:var(--fg);text-decoration:none}nav h1 a:hover{text-decoration:underline}.pr-link{margin:0 0 8px;font-size:13px}nav a.file{display:block;padding:2px 4px 2px 12px;color:var(--fg);text-decoration:none;word-break:break-all;border-radius:4px}
 nav a[aria-current]{background:var(--current)}.mark{color:var(--muted)}a.checked .mark{color:var(--ok);font-weight:bold}
 .badge{font-size:11px;padding:0 6px;border-radius:10px;border:1px solid var(--border);color:var(--fg);margin-left:4px}
 .badge.code{background:var(--code)}.badge.test{background:var(--test)}.badge.docs{background:var(--docs)}
@@ -105,14 +104,16 @@ tr.add{background:var(--add)}tr.del{background:var(--del)}tr.hunk td{background:
 `;
 
 /** The page shell every view shares: the index on the left, a resize handle, the content and notes. */
-export const renderLayout = ({ report, state, current, title, main, aside }: RenderLayoutInput) => {
-  const home = `<p class="home"><a href="/"${current === undefined ? ' aria-current="page"' : ""}>Home</a></p>`;
+export const renderLayout = ({ report, state, current, main, aside }: RenderLayoutInput) => {
+  // The PR title leads home; on the home page itself it's the current page.
+  const home = `<a href="/"${current === undefined ? ' aria-current="page"' : ""}>${escapeHtml(report.title)}</a>`;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>#${report.pr} ${escapeHtml(title)}</title><style>${STYLE}</style>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>Review - ${report.pr}</title><style>${STYLE}</style>
 <script src="/assets/viewer.js" defer></script></head>
 <body${aside === undefined ? ' class="wide"' : ""}>
-<nav><h1><a href="${escapeHtml(report.url)}">#${report.pr}</a> ${escapeHtml(report.title)}</h1>
-${home}${state.passed ? '<p class="passed"><code>human-review</code> set</p>' : ""}
+<nav><h1>${home}</h1>
+<p class="pr-link"><a href="${escapeHtml(report.url)}">Link to the PR #${report.pr}</a></p>
+${state.passed ? '<p class="passed"><code>human-review</code> set</p>' : ""}
 ${renderIndex(report, current, state.checked)}</nav>
 <div class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize the index" tabindex="0"></div>
 <main>${main}</main>${aside === undefined ? "" : `\n<aside>${aside}</aside>`}

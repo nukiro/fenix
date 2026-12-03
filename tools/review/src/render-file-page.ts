@@ -75,7 +75,6 @@ ${code}`;
     report,
     state,
     current: index,
-    title: file.path,
     main,
     aside: renderNotes(file),
   });

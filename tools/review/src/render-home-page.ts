@@ -65,5 +65,5 @@ export const renderHomePage = ({ report, state }: RenderHomePageInput): string =
   const main = `<h1>${escapeHtml(report.title)}</h1>
 ${renderSummary(report)}
 ${report.overview ? renderOverview(report, report.overview) : "<p>No overview for this PR.</p>"}`;
-  return renderLayout({ report, state, title: "Home", main });
+  return renderLayout({ report, state, main });
 };
