@@ -2,6 +2,7 @@ packages:
   - packages/*
   - apps/*
   - services/*
+  - tools/*
 
 # Supply chain hardening. See STACK.md (Tooling).
 saveExact: true

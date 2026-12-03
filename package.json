@@ -15,7 +15,9 @@
     "format": "biome check --write",
     "db:generate": "pnpm --filter @fenix/core db:generate",
     "db:migrate": "pnpm --filter @fenix/core db:migrate",
-    "db:seed": "pnpm --filter @fenix/core db:seed"
+    "db:seed": "pnpm --filter @fenix/core db:seed",
+    "review": "node tools/review/scripts/serve.ts",
+    "review:build": "node tools/review/scripts/build.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

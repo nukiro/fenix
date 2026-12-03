@@ -1,11 +1,11 @@
 import { defineConfig } from "vitest/config";
 
-const sources = "{packages,apps,services}/*/src/**/*.{ts,tsx}";
+const sources = "{packages,apps,services,tools}/*/src/**/*.{ts,tsx}";
 
 // Vitest requires a default export.
 export default defineConfig({
   test: {
-    projects: ["packages/*", "apps/*", "services/*"],
+    projects: ["packages/*", "apps/*", "services/*", "tools/*"],
     coverage: {
       provider: "v8",
       include: [sources],

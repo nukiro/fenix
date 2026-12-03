@@ -22,6 +22,12 @@ fenix (code name): event-triggered surveys, centered on the person, that close t
 - `worker` (`.claude/agents/worker.md`): claims one parent issue, plans all its sub-issues for one user OK, then builds them one by one with TDD, each working before the next. Only touches issue comments and status, never descriptions. One PR per parent by default; one per sub-issue on request. Start it from the agent view with `@worker <parent issue>`, or `claude --worktree <name> --agent worker`. It works in its own worktree.
 - `reviewer` (`.claude/agents/reviewer.md`): independent AI review of a draft PR, on behalf of its assignee, at the strictness in `.claude/review.json`. One inline comment per finding and a Yes/No verdict. Start it from the agent view with `@reviewer review PR #<pr>`, or `claude --worktree review-<pr> --agent reviewer`. It works in its own worktree.
 
+## Review report
+- For large PRs, ask the `worker` in its conversation for a review report. It writes the notes, builds the report (`pnpm review:build <pr>`), starts the viewer (`pnpm review <pr>`) and gives you its localhost URL.
+- The viewer lists files by priority (must, should, optional), with the diff or the full file, the explanation, tests and plan decision next to the code.
+- Checking every must-review file sets the `human-review` commit status on the PR's head and posts a one-line comment, with your `gh`. It's informational, not a required check: approving stays an explicit act on GitHub.
+- In the diff, click a line number to comment on it. Comments go to your pending review on GitHub, with your `gh`; submit the review there. The PR's comments show under their lines.
+
 ## AI identity
 Everything AI produces is attributed to the `fenix-ai-agent[bot]` GitHub App, so it's easy to tell from human work.
 - GitHub writes (issues, comments, status, PRs): always through `.claude/bin/fenix-ai-agent-gh` instead of `gh`. Plain `gh` is for reads only.

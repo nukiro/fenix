@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/core" },
     { "path": "./apps/web" },
-    { "path": "./services/analysis" }
+    { "path": "./services/analysis" },
+    { "path": "./tools/review" }
   ]
 }
