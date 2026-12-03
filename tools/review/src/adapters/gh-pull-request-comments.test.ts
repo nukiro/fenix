@@ -69,7 +69,8 @@ describe("GhPullRequestComments", () => {
     ]);
     expect(runner.calls[0]?.slice(0, 3)).toEqual(["gh", "api", "graphql"]);
     expect(field(runner.calls[0], "pr")).toBe("42");
-    expect(field(runner.calls[0], "owner")).toBe("{owner}");
+    // gh fills in {owner} and {repo} only in -F fields.
+    expect(runner.calls[0]?.join(" ")).toContain("-F owner={owner} -F name={repo}");
   });
 
   it("adds a thread to the reviewer's pending review when there is one", async () => {
@@ -98,6 +99,7 @@ describe("GhPullRequestComments", () => {
     });
 
     expect(runner.calls).toHaveLength(2);
+    expect(runner.calls[0]?.join(" ")).toContain("-F owner={owner} -F name={repo}");
     const thread = runner.calls[1];
     expect(thread?.join(" ")).toContain("addPullRequestReviewThread");
     expect([
